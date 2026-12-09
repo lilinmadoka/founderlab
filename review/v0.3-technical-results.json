@@ -1,0 +1,355 @@
+{
+  "measurement": "Fictional software replay; not human time saved or market validation.",
+  "runtime": "Qwen2.5-1.5B-Instruct GGUF Q4_K_M; llama-cpp-python 0.3.38; Linux CPU, four threads; 4096-token context.",
+  "weights_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "runs": [
+    {
+      "case": "M",
+      "sources": 7,
+      "words": 1223,
+      "success": true,
+      "processed": 7,
+      "cited": 7,
+      "exact_spans": 16,
+      "claims": 16,
+      "cited_source_ids": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7"
+      ],
+      "counter_source_ids": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M7"
+      ],
+      "quarantined": 0,
+      "stages": [
+        {
+          "stage": "grounding",
+          "calls": 5,
+          "retries": 0,
+          "elapsed_ms": 61205,
+          "source_ids": [
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7"
+          ],
+          "usage": {
+            "input_tokens": 3907,
+            "output_tokens": 590
+          }
+        },
+        {
+          "stage": "red_team",
+          "calls": 5,
+          "retries": 0,
+          "elapsed_ms": 38035,
+          "source_ids": [
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7"
+          ],
+          "usage": {
+            "input_tokens": 4639,
+            "output_tokens": 149
+          }
+        },
+        {
+          "stage": "experiments",
+          "calls": 1,
+          "retries": 0,
+          "elapsed_ms": 11198,
+          "source_ids": [
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M7",
+            "M5",
+            "M6"
+          ],
+          "usage": {
+            "input_tokens": 940,
+            "output_tokens": 92
+          },
+          "passage_refs": [
+            "P12",
+            "P24",
+            "P30",
+            "P43",
+            "P81",
+            "P62",
+            "P70",
+            "P8",
+            "P45",
+            "P46",
+            "P54",
+            "P55",
+            "P57",
+            "P56"
+          ]
+        }
+      ],
+      "runtime": {
+        "model": "qwen2.5-1.5b-instruct",
+        "provider": "openai",
+        "usage": {
+          "input_tokens": 9486,
+          "output_tokens": 831
+        },
+        "network": "Operator-configured model endpoint"
+      },
+      "elapsed_s": 110.46,
+      "verified_rule_cues": 4,
+      "rule_cue_source_ids": [
+        "M5"
+      ]
+    },
+    {
+      "case": "R",
+      "sources": 7,
+      "words": 1238,
+      "success": true,
+      "processed": 7,
+      "cited": 7,
+      "exact_spans": 23,
+      "claims": 23,
+      "cited_source_ids": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "counter_source_ids": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "quarantined": 0,
+      "stages": [
+        {
+          "stage": "grounding",
+          "calls": 5,
+          "retries": 0,
+          "elapsed_ms": 71957,
+          "source_ids": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "R6",
+            "R7"
+          ],
+          "usage": {
+            "input_tokens": 3867,
+            "output_tokens": 827
+          }
+        },
+        {
+          "stage": "red_team",
+          "calls": 5,
+          "retries": 0,
+          "elapsed_ms": 47670,
+          "source_ids": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "R6",
+            "R7"
+          ],
+          "usage": {
+            "input_tokens": 4757,
+            "output_tokens": 330
+          }
+        },
+        {
+          "stage": "experiments",
+          "calls": 1,
+          "retries": 0,
+          "elapsed_ms": 14085,
+          "source_ids": [
+            "R7",
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "R6"
+          ],
+          "usage": {
+            "input_tokens": 955,
+            "output_tokens": 126
+          },
+          "passage_refs": [
+            "P83",
+            "P1",
+            "P22",
+            "P35",
+            "P42",
+            "P63",
+            "P64",
+            "P84",
+            "P2",
+            "P3",
+            "P5",
+            "P32"
+          ]
+        }
+      ],
+      "runtime": {
+        "model": "qwen2.5-1.5b-instruct",
+        "provider": "openai",
+        "usage": {
+          "input_tokens": 9579,
+          "output_tokens": 1283
+        },
+        "network": "Operator-configured model endpoint"
+      },
+      "elapsed_s": 133.72,
+      "verified_rule_cues": 1,
+      "rule_cue_source_ids": [
+        "R3"
+      ]
+    },
+    {
+      "case": "S",
+      "sources": 7,
+      "words": 1239,
+      "success": true,
+      "processed": 7,
+      "cited": 7,
+      "exact_spans": 25,
+      "claims": 25,
+      "cited_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "counter_source_ids": [
+        "S5",
+        "S6"
+      ],
+      "quarantined": 0,
+      "rule_cue_source_ids": [],
+      "exact_rule_cues": 0,
+      "stages": [
+        {
+          "stage": "grounding",
+          "calls": 5,
+          "retries": 0,
+          "elapsed_ms": 71790,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "usage": {
+            "input_tokens": 3991,
+            "output_tokens": 874
+          },
+          "original_passages": 81,
+          "accepted_observations": 24,
+          "quarantined_observations": 0
+        },
+        {
+          "stage": "red_team",
+          "calls": 5,
+          "retries": 0,
+          "elapsed_ms": 42553,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "usage": {
+            "input_tokens": 4868,
+            "output_tokens": 213
+          },
+          "original_passages": 81,
+          "accepted_observations": 1,
+          "quarantined_observations": 0
+        },
+        {
+          "stage": "experiments",
+          "calls": 1,
+          "retries": 0,
+          "elapsed_ms": 11671,
+          "source_ids": [
+            "S1",
+            "S5",
+            "S6",
+            "S2",
+            "S3",
+            "S4",
+            "S7"
+          ],
+          "usage": {
+            "input_tokens": 896,
+            "output_tokens": 102
+          },
+          "passage_refs": [
+            "P5",
+            "P58",
+            "P61",
+            "P21",
+            "P24",
+            "P40",
+            "P76",
+            "P60",
+            "P62",
+            "P63",
+            "P1",
+            "P2"
+          ]
+        }
+      ],
+      "runtime": {
+        "model": "qwen2.5-1.5b-instruct",
+        "provider": "openai",
+        "usage": {
+          "input_tokens": 9755,
+          "output_tokens": 1189
+        },
+        "network": "Operator-configured model endpoint"
+      },
+      "elapsed_s": 126.03,
+      "verified_rule_cues": 0
+    }
+  ]
+}

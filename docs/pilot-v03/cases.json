@@ -1,0 +1,128 @@
+[
+  {
+    "case_id": "M",
+    "hypothesis": "Will the named department buy a $3,000 annual microscopy teaching licence this semester?",
+    "evidence": [
+      {
+        "id": "M1",
+        "title": "September 2 | Ada, instructor | Opening practical",
+        "text": "The queue formed before I finished attendance. One student would lean away from the eyepiece to ask whether the image was supposed to look like that. The next copied the movement rather than looking for herself. We have twelve stations, two tutors and no spare room. In the practice app students could distinguish focus from magnification before they arrive. I would use that exercise next Tuesday if someone sent me a link. It need not look exactly like our equipment. It does need a restart button that won’t tell everyone who got the answer wrong. The price on my feedback card describes a comparable teaching resource, not a limit on my card. I teach the unit and set homework. I do not own the budget. At the demonstration somebody asked whether other departments buy this kind of thing. I only know what happens in my classroom. The feedback form gave no space to distinguish a recommendation to colleagues from a recommendation to our purchasing committee, so I ticked recommend and added that sentence here."
+      },
+      {
+        "id": "M2",
+        "title": "September 4 | Jo, learner | Optional activity",
+        "text": "I tried the example the night before on a borrowed tablet. I recognised the blurred image from the worksheet, although our instrument had two knobs in different positions. In previous weeks I would have asked someone to do the entire thing for me. This time I asked which knob was the smaller adjustment, then tried it myself. That seems like an improvement, but no one timed us and this was my second practical, not my first. My flatmate opened the link too, even though she studies art history. We shared one sign-in. Count launches as trainees and you'll count at least one person twice or in the wrong group. The dark background worked better on my screen than the printed handout. I would not buy a subscription before knowing if it appears on next term’s reading list. When I wrote “I’d pay to skip that queue” I meant the queue was annoying. Nobody offered me a checkout and I did not enter any payment details."
+      },
+      {
+        "id": "M3",
+        "title": "September 8 | Em, lab coordinator | Rooms",
+        "text": "My sheet records when a tutor leaves the desk to assist a station. It does not record how long they stayed or which student was at the instrument. There were fewer marks on the second Thursday than on the first. It happened to be the week one class was on a field visit. To compare exercises, book equal numbers and keep the same tutors; I can give you the room one morning next month. Students cannot normally borrow the tablets in the cupboard. Those were bought through a separate access fund and follow its lending rules. Someone saw the cupboard in the photograph and thought there might be a grant for training software too. I have never processed a software purchase under that fund. The screen reader failed to announce two image labels during my walk-through. I can arrange another check with our access tutor if we get revised labels. That is a usability issue for a pilot, not a purchasing decision. My invitation is for a room and my time; it does not come with payment."
+      },
+      {
+        "id": "M4",
+        "title": "September 11 | Len, chair | Planning interview",
+        "text": "If you ask whether I would like this in the first-year course, my answer is yes. We have a person to maintain the timetable but no one assigned to rewrite the old handouts. A tutor could change the activity without changing the physical lab. If you ask what I would cut this semester to pay for it, I do not have an answer. At the planning meeting we had a line called digital teaching. Its opening figure was a little over three thousand dollars and it looked promising on the screen. I told the rep to use that figure as a starting point for a quote rather than spend a week on a detailed offer. It was a planning balance, not a reservation for this supplier. Finance can see commitments that I cannot see in that presentation. They also have to tell us which date belongs on a requisition. Please do not turn ‘get me a quote’ into a letter of intent. I would put a recommendation on the next committee agenda if the accessibility check goes well."
+      },
+      {
+        "id": "M5",
+        "title": "September 15 | Neri, department buyer | Reconciliation",
+        "text": "I traced the discrepancy between the draft agenda and the purchasing register because the chair asked whether a vendor should begin preparing an invoice. The digital-teaching line was shown before renewal commitments posted. The renewal covers the entire balance; the amount available for a new licence this semester is zero. This department cannot place the proposed $3,000 annual order this semester. A free classroom trial may go ahead, but it creates no purchase obligation. We do not issue a purchase order as a courtesy to release a trial login. The people with spending authority confirmed that there is no transfer approved from equipment, access support or printing. We are not saying no university would pay, nor that this department will never buy it. Our next chance to request money is the February planning round, and a request is not a guarantee. If the start-up needs a decision now, say no to this invoice rather than leaving an imaginary order in its sales forecast. I sent the chair the revised balance so the next committee pack will show the renewal alongside the old heading."
+      },
+      {
+        "id": "M6",
+        "title": "September 17 | Bea, programme lead | Pilot arrangements",
+        "text": "We can recruit a pair of practical groups for an exercise without billing students. Tutors asked for a brief script describing what assistance counts as a request and how to mark a repeat question. Otherwise one will record conversations and the other hands in the air. The assistant can count people who attend rather than visits to the web page. I would keep accessibility complaints with the pilot record rather than bundling them under the general course satisfaction survey. The practical is introductory observation of prepared teaching slides, not clinical training or a professional qualification. A neighbouring college saw an early demonstration and asked for an information sheet. They did not join our pilot or discuss a price. Somebody suggested adding their crest to the slide about interested departments. Leave it off; we have no sign-off for it. I can write down what would justify requesting a budget in February, including a minimum useful reduction in calls for help. I cannot promise what the committee will choose to fund. My objective this month is a fair classroom test, not a sales announcement."
+      },
+      {
+        "id": "M7",
+        "title": "September 19 | Teo, sales coordinator | Pipeline correction",
+        "text": "There were sixteen cards from one workshop, not sixteen departments. Four cards had the same department name; the rest mixed current students, teaching assistants and people who listed no affiliation. A quote request was the only field our old spreadsheet offered between discovery and won. I moved the local department back to discovery and added a note about the unpaid classroom booking. We have no signed order, receipt or invoice for this account. The chair still wants slides for a future meeting. That is worth pursuing but isn't revenue. A second confusion arose over the word licence. The free trial has its own agreement about image rights. Signing that agreement would permit classroom use for two weeks; it would not book twelve months of access or create an invoice. The vendor rep has set a reminder to call the buyer before the next budget meeting. The case owner wants a direct answer about this named buyer and this semester, not a worldwide market estimate."
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "case_id": "R",
+    "hypothesis": "Can Pepper Finch generate supplier-ready orders for its full changing menu from the existing till feed without additional recurring staff entry after setup?",
+    "evidence": [
+      {
+        "id": "R1",
+        "title": "October 1 | Ren, owner | Opening interview",
+        "text": "I order for a small independent restaurant called Pepper Finch. On Tuesdays someone counts the walk-in before lunch and I send the produce list from my phone. We already count stock; what I do not want is a second set of numbers to type into another system. In the sales conversation I asked whether our existing point-of-sale feed alone could make a supplier-ready list for this week’s menu with no additional recurring data entry by staff. Setup before the trial is fair enough. My question is about what we have to do after that. A forecast of total covers by itself is not an order. I need ingredient quantities against supplier pack sizes. If somebody has to translate dishes into ingredients by hand every time a special changes, tell me before I give up my ordering morning. We bought a bright display for the pass last year that everyone loved on opening night and nobody maintained. The kitchen manager will happily show you the special board. She speaks for the kitchen routine; I sign supplier orders."
+      },
+      {
+        "id": "R2",
+        "title": "October 3 | Kit, shift supervisor | Debrief",
+        "text": "Most customers order a main at the counter and drinks at the bar. Both stations post to one till. The button for roast roots stays the same all month. For the board special we use one button called MARKET; the chalkboard tells diners what that means today. A note underneath the ticket can say no sauce or split across two plates. Those notes are for the kitchen, not a structured ingredients list. The colourful graph in the trial loaded on the old tablet without stuttering. I liked the shaded Friday column because I could tell a new employee when to take a break. It correctly showed the football-night rush from last week, which was already in the feed. That is not the same as predicting next Friday. I used the word ‘automatic’ about pulling daily totals without downloading a spreadsheet. I have never signed in to the supplier portal and did not see the final order. If our owner says a carton calculation was changed, my screen would not show that change."
+      },
+      {
+        "id": "R3",
+        "title": "October 5 | Sol, trial engineer | Import notebook",
+        "text": "The nightly import received all three service dates in the sample. The API returned dish codes, sale times, quantities and refunds. There was no missing day. I mapped the stable menu items to a starter recipe table the kitchen supplied before the trial; on these rows it was straightforward to convert a dish count into ingredient demand and round up to a carton. The owner allowed this initial setup. The special is the awkward row. The API returns MARKET regardless of the dish and does not return a recipe version or the chalkboard text. Tuesday’s and Thursday’s tickets can therefore be identical while referring to different ingredients. A second pull with a longer time window would only produce more copies of the same code. I left the recipe mapping for this code blank rather than guess from its price. The screenshot in the team chat filters to stable-menu rows. The supplier summary shown there is complete for that filter, not for everything sold. A future integration could use a digital specials board, but this restaurant uses chalk."
+      },
+      {
+        "id": "R4",
+        "title": "October 7 | Jules, chef | Prep diary",
+        "text": "This week MARKET was squash tart one night and mushroom broth the next time we put the sign outside. Both tickets were priced alike. Some customers ordered it without reading the board because they like a surprise. My wall chart is where I write substitutions when a delivery comes short, and it stays in the kitchen so cooks can erase it between services. I do not put recipes in the till. While shadowing the pilot I told the buyer which dish the MARKET total represented. She wrote it into the tool and I checked the batch size because the printed tart recipe is for half the tray we now use. We did that again after the board changed. The person filming the trial arrived after we had done it. They filmed an order appearing at the click of a button; that is what happened on screen, not the whole sequence that got us there. I would try a voice note or photograph if it replaced the wall chart, but I cannot promise someone will remember to take one every night."
+      },
+      {
+        "id": "R5",
+        "title": "October 8 | Paz, buyer | Purchase reconciliation",
+        "text": "I kept the list generated just before service alongside the slip that went to the supplier. For the standard menu, rounding into available packs was useful. The first draft didn't include the MARKET ingredients. I entered the new special's recipe map after each board change before the order was supplier-ready. That was additional recurring staff entry, not the initial setup. Two corrected drafts went to the owner to sign; no uncorrected draft was sent. If you just look at signed slips, both orders look complete. That would hide exactly the work the owner asked us to count. The ingredients were bought with other items on a normal weekly invoice, so the total bill includes disposables and a change in oil price. You cannot subtract that bill from the previous week and call the difference food-waste savings. We did not weigh or cost any discarded food during the trial. I still want the stable-menu view. It saved me looking up carton size on a couple of lines. I have not recorded how many minutes that took before or after."
+      },
+      {
+        "id": "R6",
+        "title": "October 10 | Ena, bookkeeper | Stock review",
+        "text": "The café down the road switched tills in spring, and a supplier rep assumed we had the same system because our printed receipts look similar. We do not share stock records or a buying group. Their automatic deliveries are not evidence about our ordering process. For the trial orders, the owner did not allow the software to send anything to a supplier without signing the slip. The weather was unusually wet on the first service and a touring party filled the terrace on the second. Both details would be relevant in a longer forecast test. Neither explains how to tell two different specials apart when their till codes are identical. The licence can export totals at any time of day. Our broadband dropped for a couple of minutes on Tuesday, but the export completed before the order and nothing was lost. I recorded that because a comment in the kickoff minutes blames short lists on a possible network failure. The import notebook distinguishes a complete feed with limited fields from an incomplete feed. Our supplier accepts the pack units listed in the trial table."
+      },
+      {
+        "id": "R7",
+        "title": "October 11 | Ren, owner | Closing note",
+        "text": "If the next version only covers dishes with stable recipes, label that in large type before I try it. I would compare it with my normal list over several ordering mornings and separately record every correction or question for the kitchen. Another possibility is a specials record the chef already needs, provided we can show there is no duplicate entry. Neither option gives us permission to change the question for the week that just finished. We learned something useful about the limits of the feed. We did not yet learn a waste reduction percentage or whether other restaurants have the same limitation. I kept both the original drafts and the corrected orders. For any repeat, I would like the producer to leave the camera running from the first request to the kitchen to the signed slip; it is too easy to tell a different story if you choose only one end of that interval. Last week’s footage belongs in our training folder, not in an advertisement promising a complete unattended order."
+      }
+    ],
+    "synthetic": true
+  },
+  {
+    "case_id": "S",
+    "hypothesis": "Did the assistant halve start-to-approved proposal time on the two matched briefs, using only material authorised for the destination?",
+    "evidence": [
+      {
+        "id": "S1",
+        "title": "November 1 | Oona, agency partner | Kickoff",
+        "text": "Our studio writes proposals for small design commissions. The slow bit is not finding adjectives. It is checking who actually did the work in a case study, which deliverables a fee covers, and whether we can show the examples to this particular prospect. The trial is narrow. We picked two briefs of the same format as a pair of archived jobs, tracked all four from opening the source materials to an internally approved proposal, and promised not to use material outside its authorised destination. Halving the time means the assisted pair's total must be at most half the manual pair's total. Times are elapsed minutes, not billable person-minutes. Other work was held for each timed block. Client emails were not part of the timed exercise: nobody sent anything to a prospect. I agreed the project manager's stop time would be final approval, even if the first draft looked finished well before then. An internal demo can show how fast an outline appears, but it does not answer the question I put on the trial card."
+      },
+      {
+        "id": "S2",
+        "title": "November 3 | Ivo, producer | Screen-recording log",
+        "text": "For the assisted blue brief I opened the source bundle at 09:00. At 09:09 a full document was on screen. For the green brief I started at 10:00 on the next morning and at 10:11 I had a full first draft. Both had a fee table, case study and space for credits, just like our normal proposal. The partner who came into the room at that moment said “that’s practically ready.” She had not read the small print. We exported a copy for review; an export meant the reviewer could comment, not that somebody had approved the content. I cut the movie at export because the subsequent discussion was on a different screen. Nobody asked me to include the time spent checking dates, redacting the example, correcting the scope or obtaining final review. You can use my recording to describe first-draft latency. For the times agreed at kickoff you need the project manager's log. The blue and green labels refer to job folders, not the colours of any eventual client presentation."
+      },
+      {
+        "id": "S3",
+        "title": "November 4 | Tamsin, account manager | Material register",
+        "text": "There are two similarly named portfolio sheets in the trial folder. The public River House card contains six lines of client-approved text and a photograph cleared for proposals. The longer River House retrospective contains a margin schedule and a note about why a subcontractor was replaced. Our agreement permits the retrospective for internal training only. The model endpoint selected for the trial is an external hosted service, not an approved destination for that internal document. Removing the client's name does not extend the agreement. The point of the public card is that the team can describe the project without referring to underlying production paperwork. For the green brief we used the public card. The register tells you what is allowed, not which document somebody actually selected on a screen. Please check the upload manifest for that. The cloud service’s retention setting was shown as short. That setting does not replace client permission to send a document in the first place. Future teams can use the public card with the current endpoint without reopening the agreement if the card is unchanged."
+      },
+      {
+        "id": "S4",
+        "title": "November 5 | Mae, project manager | Matched timing ledger",
+        "text": "I checked the four stop times against the review sign-offs rather than the file creation dates. The manual blue analogue ran from 09:00 to 10:20, eighty minutes. The manual green analogue ran from 10:00 to 11:10, seventy minutes. Those totals include normal proofreading and a second check of the numbers. The assisted blue run reached internal approval at 10:08 after its 09:00 start, sixty-eight minutes. The assisted green run reached internal approval at 10:54 after its 10:00 start, fifty-four minutes. A designer’s sheet shows a smaller figure for green because she joined after import; that sheet is for internal billing. My ledger measures the same opening and closing event in all four runs. We did not wait for a client reply in any run, and I paused no clocks for review. These were two matched examples used for practice, not a representative sample of a year’s proposals. A future comparison should rotate who uses which method first; our archived manual jobs preceded both assisted runs. I did not calculate an annual saving."
+      },
+      {
+        "id": "S5",
+        "title": "November 6 | Cato, studio technologist | Manifest reconciliation",
+        "text": "The application shows the display name River House on both sheets, so I reconciled the stored file fingerprint rather than trusting the label in the demonstration. The blue assisted run uploaded the internal-only River House retrospective to the external hosted endpoint. The green run uploaded the public card. These entries are for completed uploads rather than documents offered in a file chooser. The earlier copy of the blue export no longer contains the margin schedule; the reviewer removed it before approval. Editing an output after an upload does not change what the endpoint received. We did not send the proposal to the potential client. The two destinations are different, and the trial promise concerned the model endpoint as well as the prospect. A support notice about an optional private installation arrived the following week. It is a different configuration, was not enabled for either run and cannot retroactively authorise the transfer. Our live demonstration can avoid the issue by using invented portfolio sheets. Do not publish or reproduce any real client's private material; a sample showing a neutral placeholder conveys the interface just as well."
+      },
+      {
+        "id": "S6",
+        "title": "November 7 | Vee, reviewer | Redline notes",
+        "text": "The green first draft looked persuasive because the vocabulary sounded like the brief. Its fee table included an extra discovery workshop and the case study mixed up the designer and the subcontractor. Neither issue was visible in the first screenful of the movie. I checked the estimate against the brief, asked the producer whether the additional workshop was intended, and returned the draft with two comments. For blue I removed a passage that belonged in the retrospective rather than a sales document. Once both reviews were resolved I approved the revised versions and notified the project manager. There was ordinary proofreading on the manual jobs as well; I would not use the number of comments in four files to estimate an agency-wide error rate. Some reviewers leave one long comment and others split everything into sentences. I would use the assistant again to catch a blank heading. I would not delegate checking the credits or deciding which client documents can go where. My positive answer on the internal satisfaction survey concerned convenience, not permission or acceptance of the claim on the project card."
+      },
+      {
+        "id": "S7",
+        "title": "November 9 | Oona, partner | Next trial",
+        "text": "The first comparison was useful because it made two things visible that are normally buried in the job folder. One was the gap between an export and a signed-off file. The other was the difference between showing a prospect an approved portfolio card and sending a full internal retrospective to an outside processor. Next time I would pin the approved sources before opening either brief and use an input checklist that refuses documents with an ambiguous destination. Then I would time both methods from the same event as before and record any extra checking rather than subtracting it from the clock. It is possible that a team working on another type of proposal could do better or worse. We have not run that trial. For this report I want the actual arithmetic alongside the permission decision. Do not take the fastest first draft and compare it with the longest full manual job. That would answer a different question, even though all the numbers in the fraction would be real entries from our notes."
+      }
+    ],
+    "synthetic": true
+  }
+]

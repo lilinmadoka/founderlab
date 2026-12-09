@@ -1,0 +1,514 @@
+{
+  "project": "FounderLab",
+  "schema_version": 3,
+  "exported": "2026-12-09T18:50:10.202043+00:00",
+  "review": {
+    "id": "366c57862922566728b75a6f",
+    "created": "2026-12-09T18:48:25.919652+00:00",
+    "input": {
+      "hypothesis": "Will the named department buy a $3,000 annual microscopy teaching licence this semester?",
+      "evidence": [
+        {
+          "id": "M1",
+          "title": "September 2 | Ada, instructor | Opening practical",
+          "text": "The queue formed before I finished attendance. One student would lean away from the eyepiece to ask whether the image was supposed to look like that. The next copied the movement rather than looking for herself. We have twelve stations, two tutors and no spare room. In the practice app students could distinguish focus from magnification before they arrive. I would use that exercise next Tuesday if someone sent me a link. It need not look exactly like our equipment. It does need a restart button that won’t tell everyone who got the answer wrong. The price on my feedback card describes a comparable teaching resource, not a limit on my card. I teach the unit and set homework. I do not own the budget. At the demonstration somebody asked whether other departments buy this kind of thing. I only know what happens in my classroom. The feedback form gave no space to distinguish a recommendation to colleagues from a recommendation to our purchasing committee, so I ticked recommend and added that sentence here."
+        },
+        {
+          "id": "M2",
+          "title": "September 4 | Jo, learner | Optional activity",
+          "text": "I tried the example the night before on a borrowed tablet. I recognised the blurred image from the worksheet, although our instrument had two knobs in different positions. In previous weeks I would have asked someone to do the entire thing for me. This time I asked which knob was the smaller adjustment, then tried it myself. That seems like an improvement, but no one timed us and this was my second practical, not my first. My flatmate opened the link too, even though she studies art history. We shared one sign-in. Count launches as trainees and you'll count at least one person twice or in the wrong group. The dark background worked better on my screen than the printed handout. I would not buy a subscription before knowing if it appears on next term’s reading list. When I wrote “I’d pay to skip that queue” I meant the queue was annoying. Nobody offered me a checkout and I did not enter any payment details."
+        },
+        {
+          "id": "M3",
+          "title": "September 8 | Em, lab coordinator | Rooms",
+          "text": "My sheet records when a tutor leaves the desk to assist a station. It does not record how long they stayed or which student was at the instrument. There were fewer marks on the second Thursday than on the first. It happened to be the week one class was on a field visit. To compare exercises, book equal numbers and keep the same tutors; I can give you the room one morning next month. Students cannot normally borrow the tablets in the cupboard. Those were bought through a separate access fund and follow its lending rules. Someone saw the cupboard in the photograph and thought there might be a grant for training software too. I have never processed a software purchase under that fund. The screen reader failed to announce two image labels during my walk-through. I can arrange another check with our access tutor if we get revised labels. That is a usability issue for a pilot, not a purchasing decision. My invitation is for a room and my time; it does not come with payment."
+        },
+        {
+          "id": "M4",
+          "title": "September 11 | Len, chair | Planning interview",
+          "text": "If you ask whether I would like this in the first-year course, my answer is yes. We have a person to maintain the timetable but no one assigned to rewrite the old handouts. A tutor could change the activity without changing the physical lab. If you ask what I would cut this semester to pay for it, I do not have an answer. At the planning meeting we had a line called digital teaching. Its opening figure was a little over three thousand dollars and it looked promising on the screen. I told the rep to use that figure as a starting point for a quote rather than spend a week on a detailed offer. It was a planning balance, not a reservation for this supplier. Finance can see commitments that I cannot see in that presentation. They also have to tell us which date belongs on a requisition. Please do not turn ‘get me a quote’ into a letter of intent. I would put a recommendation on the next committee agenda if the accessibility check goes well."
+        },
+        {
+          "id": "M5",
+          "title": "September 15 | Neri, department buyer | Reconciliation",
+          "text": "I traced the discrepancy between the draft agenda and the purchasing register because the chair asked whether a vendor should begin preparing an invoice. The digital-teaching line was shown before renewal commitments posted. The renewal covers the entire balance; the amount available for a new licence this semester is zero. This department cannot place the proposed $3,000 annual order this semester. A free classroom trial may go ahead, but it creates no purchase obligation. We do not issue a purchase order as a courtesy to release a trial login. The people with spending authority confirmed that there is no transfer approved from equipment, access support or printing. We are not saying no university would pay, nor that this department will never buy it. Our next chance to request money is the February planning round, and a request is not a guarantee. If the start-up needs a decision now, say no to this invoice rather than leaving an imaginary order in its sales forecast. I sent the chair the revised balance so the next committee pack will show the renewal alongside the old heading."
+        },
+        {
+          "id": "M6",
+          "title": "September 17 | Bea, programme lead | Pilot arrangements",
+          "text": "We can recruit a pair of practical groups for an exercise without billing students. Tutors asked for a brief script describing what assistance counts as a request and how to mark a repeat question. Otherwise one will record conversations and the other hands in the air. The assistant can count people who attend rather than visits to the web page. I would keep accessibility complaints with the pilot record rather than bundling them under the general course satisfaction survey. The practical is introductory observation of prepared teaching slides, not clinical training or a professional qualification. A neighbouring college saw an early demonstration and asked for an information sheet. They did not join our pilot or discuss a price. Somebody suggested adding their crest to the slide about interested departments. Leave it off; we have no sign-off for it. I can write down what would justify requesting a budget in February, including a minimum useful reduction in calls for help. I cannot promise what the committee will choose to fund. My objective this month is a fair classroom test, not a sales announcement."
+        },
+        {
+          "id": "M7",
+          "title": "September 19 | Teo, sales coordinator | Pipeline correction",
+          "text": "There were sixteen cards from one workshop, not sixteen departments. Four cards had the same department name; the rest mixed current students, teaching assistants and people who listed no affiliation. A quote request was the only field our old spreadsheet offered between discovery and won. I moved the local department back to discovery and added a note about the unpaid classroom booking. We have no signed order, receipt or invoice for this account. The chair still wants slides for a future meeting. That is worth pursuing but isn't revenue. A second confusion arose over the word licence. The free trial has its own agreement about image rights. Signing that agreement would permit classroom use for two weeks; it would not book twelve months of access or create an invoice. The vendor rep has set a reminder to call the buyer before the next budget meeting. The case owner wants a direct answer about this named buyer and this semester, not a worldwide market estimate."
+        }
+      ],
+      "synthetic": true,
+      "precommitment": ""
+    },
+    "output": {
+      "result": {
+        "claims": [
+          {
+            "stance": "counter",
+            "text": "The department has asked about the purchase of a microscopy teaching licence, indicating an interest in acquiring one for their use.",
+            "source_id": "M1",
+            "quote": "At the demonstration somebody asked whether other departments buy this kind of thing.",
+            "span_start": 707,
+            "span_end": 792,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P12"
+          },
+          {
+            "stance": "counter",
+            "text": "The feedback form does not provide space to distinguish recommendations to colleagues from those to purchasing committees, suggesting that such distinctions are made but not recorded on the form.",
+            "source_id": "M1",
+            "quote": "It does need a restart button that won’t tell everyone who got the answer wrong.",
+            "span_start": 470,
+            "span_end": 550,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P8"
+          },
+          {
+            "stance": "counter",
+            "text": "I would not buy a subscription before knowing if it appears on next term’s reading list.",
+            "source_id": "M2",
+            "quote": "I would not buy a subscription before knowing if it appears on next term’s reading list.",
+            "span_start": 686,
+            "span_end": 774,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P24"
+          },
+          {
+            "stance": "counter",
+            "text": "It happened to be the week one class was on a field visit.",
+            "source_id": "M3",
+            "quote": "It happened to be the week one class was on a field visit.",
+            "span_start": 212,
+            "span_end": 270,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P30"
+          },
+          {
+            "stance": "counter",
+            "text": "Len, chair is asking what he would cut this semester to pay for it.",
+            "source_id": "M4",
+            "quote": "If you ask what I would cut this semester to pay for it, I do not have an answer.",
+            "span_start": 242,
+            "span_end": 323,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P43"
+          },
+          {
+            "stance": "counter",
+            "text": "The opening figure was a little over three thousand dollars and it looked promising on the screen.",
+            "source_id": "M4",
+            "quote": "Its opening figure was a little over three thousand dollars and it looked promising on the screen.",
+            "span_start": 387,
+            "span_end": 485,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P45"
+          },
+          {
+            "stance": "counter",
+            "text": "I told the rep to use that figure as a starting point for a quote rather than spend a week on a detailed offer.",
+            "source_id": "M4",
+            "quote": "I told the rep to use that figure as a starting point for a quote rather than spend a week on a detailed offer.",
+            "span_start": 486,
+            "span_end": 597,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P46"
+          },
+          {
+            "stance": "counter",
+            "text": "Please do not turn ‘get me a quote’ into a letter of intent.",
+            "source_id": "M4",
+            "quote": "Please do not turn ‘get me a quote’ into a letter of intent.",
+            "span_start": 793,
+            "span_end": 853,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P50"
+          },
+          {
+            "stance": "counter",
+            "text": "I would put a recommendation on the next committee agenda if the accessibility check goes well.",
+            "source_id": "M4",
+            "quote": "I would put a recommendation on the next committee agenda if the accessibility check goes well.",
+            "span_start": 854,
+            "span_end": 949,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P51"
+          },
+          {
+            "stance": "support",
+            "text": "The department buyer has sent the chair a revised balance of the previous month, indicating that there is an ongoing need for renewal of the microscopy teaching licence.",
+            "source_id": "M5",
+            "quote": "I sent the chair the revised balance so the next committee pack will show the renewal alongside the old heading.",
+            "span_start": 985,
+            "span_end": 1097,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P62"
+          },
+          {
+            "stance": "support",
+            "text": "The programme lead did not join the pilot or discuss a price with the named department, suggesting that they may not be interested in purchasing the microscope teaching licence.",
+            "source_id": "M6",
+            "quote": "They did not join our pilot or discuss a price.",
+            "span_start": 692,
+            "span_end": 739,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P70"
+          },
+          {
+            "stance": "counter",
+            "text": "The chair still wants slides for a future meeting.",
+            "source_id": "M7",
+            "quote": "The chair still wants slides for a future meeting.",
+            "span_start": 453,
+            "span_end": 503,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P81"
+          },
+          {
+            "stance": "counter",
+            "text": "That is worth pursuing but isn't revenue.",
+            "source_id": "M7",
+            "quote": "That is worth pursuing but isn't revenue.",
+            "span_start": 504,
+            "span_end": 545,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P82"
+          },
+          {
+            "stance": "counter",
+            "text": "A second confusion arose over the word licence.",
+            "source_id": "M7",
+            "quote": "A second confusion arose over the word licence.",
+            "span_start": 546,
+            "span_end": 593,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P83"
+          },
+          {
+            "stance": "counter",
+            "text": "The free trial has its own agreement about image rights.",
+            "source_id": "M7",
+            "quote": "The free trial has its own agreement about image rights.",
+            "span_start": 594,
+            "span_end": 650,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P84"
+          },
+          {
+            "stance": "counter",
+            "text": "Signing that agreement would permit classroom use for two weeks; it would not book twelve months of access or create an invoice.",
+            "source_id": "M7",
+            "quote": "Signing that agreement would permit classroom use for two weeks; it would not book twelve months of access or create an invoice.",
+            "span_start": 651,
+            "span_end": 779,
+            "citation_verified": true,
+            "stage": "grounding",
+            "ref": "P85"
+          }
+        ],
+        "source_coverage": [
+          {
+            "processed": true,
+            "stages": [
+              "grounding",
+              "red_team",
+              "experiments"
+            ],
+            "cited": true,
+            "source_id": "M1",
+            "title": "September 2 | Ada, instructor | Opening practical",
+            "status": "cited in this review"
+          },
+          {
+            "processed": true,
+            "stages": [
+              "grounding",
+              "red_team",
+              "experiments"
+            ],
+            "cited": true,
+            "source_id": "M2",
+            "title": "September 4 | Jo, learner | Optional activity",
+            "status": "cited in this review"
+          },
+          {
+            "processed": true,
+            "stages": [
+              "grounding",
+              "red_team",
+              "experiments"
+            ],
+            "cited": true,
+            "source_id": "M3",
+            "title": "September 8 | Em, lab coordinator | Rooms",
+            "status": "cited in this review"
+          },
+          {
+            "processed": true,
+            "stages": [
+              "grounding",
+              "red_team",
+              "experiments"
+            ],
+            "cited": true,
+            "source_id": "M4",
+            "title": "September 11 | Len, chair | Planning interview",
+            "status": "cited in this review"
+          },
+          {
+            "processed": true,
+            "stages": [
+              "grounding",
+              "red_team",
+              "experiments"
+            ],
+            "cited": true,
+            "source_id": "M5",
+            "title": "September 15 | Neri, department buyer | Reconciliation",
+            "status": "cited in this review"
+          },
+          {
+            "processed": true,
+            "stages": [
+              "grounding",
+              "red_team",
+              "experiments"
+            ],
+            "cited": true,
+            "source_id": "M6",
+            "title": "September 17 | Bea, programme lead | Pilot arrangements",
+            "status": "cited in this review"
+          },
+          {
+            "processed": true,
+            "stages": [
+              "grounding",
+              "red_team",
+              "experiments"
+            ],
+            "cited": true,
+            "source_id": "M7",
+            "title": "September 19 | Teo, sales coordinator | Pipeline correction",
+            "status": "cited in this review"
+          }
+        ],
+        "unknowns": [
+          "Did the department have budget authority to purchase a $3,000 microscopy teaching licence for their use this semester?",
+          "Did the department decide to buy a $3,000 annual microscopy teaching licence for this semester?",
+          "Will the named department buy a $3,000 annual microscopy teaching licence this semester?",
+          "Was the named department interested in purchasing a $3,000 annual microscopy teaching licence this semester?"
+        ],
+        "experiments": [
+          {
+            "title": "Budget Authority for Microscopy Teaching Licence Purchase",
+            "method": "Survey the department's budget to determine if they have the authority to purchase a $3,000 microscopy teaching licence this semester.",
+            "success_criterion": "If the department does not have budget authority, then the hypothesis is disproved.",
+            "impact": 1,
+            "uncertainty": 2,
+            "discrimination": 4,
+            "cost": 5,
+            "priority": 1.6
+          }
+        ],
+        "warning": "Exact quotation checks verify traceability, not truth or whether an observation follows from its quote. Review every claim. Priority is an unvalidated heuristic, not a probability.",
+        "trace": [
+          {
+            "stage": "grounding",
+            "calls": 5,
+            "retries": 0,
+            "elapsed_ms": 61205,
+            "source_ids": [
+              "M1",
+              "M2",
+              "M3",
+              "M4",
+              "M5",
+              "M6",
+              "M7"
+            ],
+            "usage": {
+              "input_tokens": 3907,
+              "output_tokens": 590
+            }
+          },
+          {
+            "stage": "red_team",
+            "calls": 5,
+            "retries": 0,
+            "elapsed_ms": 38035,
+            "source_ids": [
+              "M1",
+              "M2",
+              "M3",
+              "M4",
+              "M5",
+              "M6",
+              "M7"
+            ],
+            "usage": {
+              "input_tokens": 4639,
+              "output_tokens": 149
+            }
+          },
+          {
+            "stage": "experiments",
+            "calls": 1,
+            "retries": 0,
+            "elapsed_ms": 11198,
+            "source_ids": [
+              "M1",
+              "M2",
+              "M3",
+              "M4",
+              "M7",
+              "M5",
+              "M6"
+            ],
+            "usage": {
+              "input_tokens": 940,
+              "output_tokens": 92
+            },
+            "passage_refs": [
+              "P12",
+              "P24",
+              "P30",
+              "P43",
+              "P81",
+              "P62",
+              "P70",
+              "P8",
+              "P45",
+              "P46",
+              "P54",
+              "P55",
+              "P57",
+              "P56"
+            ]
+          }
+        ],
+        "quarantine": [],
+        "risk_signals": [
+          {
+            "ref": "P54",
+            "source_id": "M5",
+            "category": "budget_or_procurement",
+            "quote": "The renewal covers the entire balance; the amount available for a new licence this semester is zero.",
+            "span_start": 225,
+            "span_end": 325,
+            "kind": "budget_or_procurement",
+            "stage": "rule_cue",
+            "cited": false
+          },
+          {
+            "ref": "P55",
+            "source_id": "M5",
+            "category": "budget_or_procurement",
+            "quote": "This department cannot place the proposed $3,000 annual order this semester.",
+            "span_start": 326,
+            "span_end": 402,
+            "kind": "budget_or_procurement",
+            "stage": "rule_cue",
+            "cited": false
+          },
+          {
+            "ref": "P57",
+            "source_id": "M5",
+            "category": "buyer_authority",
+            "quote": "We do not issue a purchase order as a courtesy to release a trial login.",
+            "span_start": 479,
+            "span_end": 551,
+            "kind": "buyer_authority",
+            "stage": "rule_cue",
+            "cited": false
+          },
+          {
+            "ref": "P56",
+            "source_id": "M5",
+            "category": "unmeasured_or_uncommitted",
+            "quote": "A free classroom trial may go ahead, but it creates no purchase obligation.",
+            "span_start": 403,
+            "span_end": 478,
+            "kind": "unmeasured_or_uncommitted",
+            "stage": "rule_cue",
+            "cited": false
+          }
+        ],
+        "coverage_note": "Processed means supplied as original passages to both evidence stages, not comprehension or endorsement. Experiment design uses only the listed digest refs."
+      },
+      "runtime": {
+        "model": "qwen2.5-1.5b-instruct",
+        "provider": "openai",
+        "endpoint": "http://127.0.0.1:18082",
+        "usage": {
+          "input_tokens": 9486,
+          "output_tokens": 831
+        },
+        "network": "Operator-configured model endpoint"
+      }
+    },
+    "mode": "model"
+  },
+  "review_sha256": "810dcbb0fcf1de11c01ea55c3f1294b321f3525f7678c17da3aa8c2fea36cced",
+  "decisions": [
+    {
+      "id": 1,
+      "review_id": "366c57862922566728b75a6f",
+      "created": "2026-12-09T18:50:10.178148+00:00",
+      "choice": "revise",
+      "reason": "The student is not the purchaser, and M5 states that renewal has exhausted this semester’s funds. Do not forecast current purchase acceptance.",
+      "revised_hypothesis": "A buyer will confirm a budget decision path for the next eligible term after a scoped classroom pilot.",
+      "previous_hash": "",
+      "record_hash": "1873b42fbefe1e4b67f8b722436cbc6002abe075863b0c45f8641ad17a16c3fd",
+      "human_review": {
+        "experiment_result": "",
+        "evidence_source_ids": [
+          "M1",
+          "M5"
+        ],
+        "challenge": {
+          "kind": "claim",
+          "claim_index": 9,
+          "source_id": "M5",
+          "correction": "The buyer says the renewal used the available balance. This is not support for a new $3,000 order this semester; the available budget is zero."
+        },
+        "challenges": [
+          {
+            "kind": "claim",
+            "claim_index": 9,
+            "source_id": "M5",
+            "correction": "The buyer says the renewal used the available balance. This is not support for a new $3,000 order this semester; the available budget is zero."
+          }
+        ],
+        "experiment": {
+          "kind": "custom",
+          "method": "Ask the authorized buyer to confirm the next budget window and what measurable classroom outcome would qualify the purchase request."
+        },
+        "stop_condition": "Pause this customer opportunity if the authorized buyer cannot confirm a budget pathway or usable pilot threshold.",
+        "review_sha256": "810dcbb0fcf1de11c01ea55c3f1294b321f3525f7678c17da3aa8c2fea36cced"
+      }
+    }
+  ],
+  "disclaimer": "Decision support only. Synthetic walkthroughs are not real customer validation. No external action has been taken.",
+  "artifact_note": "Scripted technical replay of actual local model output on the fictional M case. The decision text was entered by the test, not a user participant. Not time-saved or market evidence. Unrevised model output includes semantic errors."
+}

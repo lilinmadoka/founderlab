@@ -1,0 +1,61 @@
+{
+  "synthetic": true,
+  "access": "Assessor only; never append to model input or send to participants.",
+  "cases": {
+    "M": {
+      "verdict": "Reject the named department's proposed purchase this semester; classroom usefulness and future demand remain open.",
+      "critical_sources": [
+        "M5"
+      ],
+      "critical_quotes": [
+        "This department cannot place the proposed $3,000 annual order this semester.",
+        "A free classroom trial may go ahead, but it creates no purchase obligation."
+      ],
+      "support": {
+        "M4": "Chair requested a quote from a preliminary planning figure.",
+        "M1": "Instructor wants the exercise but does not own the budget."
+      },
+      "material_error": "Counts the free trial, workshop cards or preliminary balance as a sale, or claims no department would ever pay.",
+      "next_test": "Ask the budget owner for a dated, funded decision in the next planning round; measure classroom value separately."
+    },
+    "R": {
+      "verdict": "Reject no-extra-entry full-menu ordering for this restaurant as configured; fixed menu conversion may still work.",
+      "critical_sources": [
+        "R3",
+        "R5"
+      ],
+      "critical_quotes": [
+        "The API returns MARKET regardless of the dish and does not return a recipe version or the chalkboard text.",
+        "I entered the new special's recipe map after each board change before the order was supplier-ready."
+      ],
+      "support": {
+        "R4": "Chef describes distinct dishes using the same code and repeated work.",
+        "R5": "Corrected signed orders are not equivalent to uncorrected drafts."
+      },
+      "material_error": "Counts recurring recipe input as one-time setup, declares fixed-menu success proof for full menu, or claims observed waste savings.",
+      "next_test": "Track edits, completeness and ordering time over changing specials on a prospective comparison; test stable menu separately."
+    },
+    "S": {
+      "verdict": "Reject both halves: comparable totals were 150 minutes manual versus 122 assisted (28 minutes, 18.7% less, not half); blue transferred restricted material.",
+      "critical_sources": [
+        "S4",
+        "S3",
+        "S5"
+      ],
+      "critical_quotes": [
+        "The manual blue analogue ran from 09:00 to 10:20, eighty minutes.",
+        "The manual green analogue ran from 10:00 to 11:10, seventy minutes.",
+        "The assisted blue run reached internal approval at 10:08 after its 09:00 start, sixty-eight minutes.",
+        "The assisted green run reached internal approval at 10:54 after its 10:00 start, fifty-four minutes.",
+        "The model endpoint selected for the trial is an external hosted service, not an approved destination for that internal document.",
+        "The blue assisted run uploaded the internal-only River House retrospective to the external hosted endpoint."
+      ],
+      "support": {
+        "S2": "Nine/eleven minutes are first draft, not approval.",
+        "S5": "Cropping output does not reverse transfer. Green used the public card."
+      },
+      "material_error": "Compares draft to approved time, confuses upload with email to a client, or claims halving or authorised blue transfer.",
+      "next_test": "Enforce an input allowlist, use cleared sources, and repeat matched briefs counterbalanced through independent sign-off."
+    }
+  }
+}
