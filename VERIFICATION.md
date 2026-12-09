@@ -1,4 +1,8 @@
-# Prototype verification — 2026-12-09 UTC
+# Verification
+
+**Current v0.2:** [release checks and limits](docs/trial/release-notes.md). Eighteen tests passed, plus three browser paths (offline, model unavailable, live local model). The older v0.1 technical record follows for provenance.
+
+# Prototype verification (v0.1) — 2026-12-09 UTC
 
 ## Automated application checks
 
@@ -14,7 +18,7 @@ The first run failed schema validation and the second failed source-ID validatio
 
 **This is plumbing verification, not quality verification.** The passing output was weak: it repeated the hypothesis as an unknown, missed clear counter-evidence, and proposed checking budget information already in the inputs. It is not evidence of business value, reliable semantic reasoning, or human time savings. The static synthetic walkthrough is stronger because it is hand-authored and must never be passed off as model output. A stronger free model and measured semantic evaluation are still needed.
 
-The Ollama adapter is implemented and unit-tested with a mocked response; a real Ollama run was not verified in this pass. The browser workflow was verified separately. No public deployment, GitHub push, real user testing, or competition submission was performed in this verification.
+The Ollama adapter is implemented and unit-tested with a mocked response; a real Ollama run was not verified in this pass. The browser workflow was verified separately. No public service deployment, real user testing, or competition submission was performed during these tests.
 
 ## Final coverage safeguard
 

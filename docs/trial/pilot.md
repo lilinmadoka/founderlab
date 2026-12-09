@@ -1,0 +1,16 @@
+# Pilot protocol (freeze before recruitment)
+
+Question: does the workflow help founders notice decision-changing evidence and save a defensible decision, including correction time? Fictional cases; not market validation. The solo walkthrough is usability practice, not benchmark evidence. No results have been collected in this pack.
+
+A = manual blank worksheet, B = strong single-pass prompt, C = FounderLab. Use the baseline prompt and identical model/settings in ../evaluation.md for B/C. Record exact model, settings, app revision, hardware and network mode. No fixed example output in the model comparison. If live model not available, run usability only. Provide the same neutral task and fields to all arms; allow human edits in all, no extra model turns. Set a 12-minute cap per run before starting. First-time participants only; sample target 6, descriptive minimum 3. No author testing counted. Use only participant-cases.md, split into separate case cards. Do not show keys, demo or other cases in advance.
+
+Assign in arrival order (randomly permute participant codes before enrollment):
+1 AM BR CS; 2 BS CM AR; 3 CR AS BM.
+4 CS BR AM; 5 AR CM BS; 6 BM AS CR.
+Each person sees each case/method once. For three or six completed sequences, each case×method appears equally often. Freeze sample size and allocation before viewing results. Keep dropouts; never restart timer to erase an error.
+
+Neutral instruction: “Make a decision on the supplied hypothesis. Identify sources supporting and challenging it, a claim you qualify and why, then choose an experiment and a stopping condition. Save a brief someone else could act on.” Start at first case reveal; stop at final inspected save, including waits, checking and corrections. Log first draft and final elapsed time separately. Review/correction duration = final minus first draft; log interruptions and timeouts without removing them.
+
+Facilitator prints one blank sheet per run. Strip tool labels and UI styling, not wording or errors; randomly shuffle coded outputs. Two reviewers independently score without method/identity; users cannot be blinded to interface. Save both ratings and disagreements before resolving them. For each output mark primary counterevidence detected WITH accurate source and implication (M3; R2/R3/R4; S2), secondary concern with source (M4 or M6; R5 or R6; S3 or S4), no material invented fact, and feasible experiment with observable stop condition (four binary items). Source lists alone earn no credit. Use full case key for interpretation. Retain absolute counts, times, misses and failures for each arm and case.
+
+Decision rule for a NEXT trial only: at least 3 fully allocated sequences, no C timeout, lost decision or materially invented fact in a final C brief, primary concern correctly captured in every C brief, and C has no fewer 4/4 briefs and no higher median end-to-end time than EACH comparator. If any condition fails: revise or report inconclusive, then repeat with new cases/participants. Do not pool offline fixtures with model runs, silently drop partials or infer a win, generalized speedup, significance, demand or willingness to pay from a small convenience sample.

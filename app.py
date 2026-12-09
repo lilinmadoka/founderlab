@@ -45,6 +45,9 @@ def connect():
     db=sqlite3.connect(DB); db.row_factory=sqlite3.Row
     db.executescript('''CREATE TABLE IF NOT EXISTS reviews(id TEXT PRIMARY KEY, created TEXT NOT NULL, input TEXT NOT NULL, output TEXT NOT NULL, mode TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS decisions(id INTEGER PRIMARY KEY AUTOINCREMENT, review_id TEXT NOT NULL, created TEXT NOT NULL, choice TEXT NOT NULL, reason TEXT NOT NULL, revised_hypothesis TEXT NOT NULL, previous_hash TEXT NOT NULL, record_hash TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS decision_details(decision_id INTEGER PRIMARY KEY, details TEXT NOT NULL);
+    CREATE TRIGGER IF NOT EXISTS no_details_update BEFORE UPDATE ON decision_details BEGIN SELECT RAISE(ABORT,'append-only review detail'); END;
+    CREATE TRIGGER IF NOT EXISTS no_details_delete BEFORE DELETE ON decision_details BEGIN SELECT RAISE(ABORT,'append-only review detail'); END;
     CREATE TRIGGER IF NOT EXISTS no_decision_update BEFORE UPDATE ON decisions BEGIN SELECT RAISE(ABORT,'append-only history'); END;
     CREATE TRIGGER IF NOT EXISTS no_decision_delete BEFORE DELETE ON decisions BEGIN SELECT RAISE(ABORT,'append-only history'); END;''')
     return db
@@ -90,7 +93,7 @@ def validate_result(result, data):
             item[key]=e[key]
         item['priority']=round(item['impact']*item['uncertainty']*item['discrimination']/item['cost'],2);ex.append(item)
     ex.sort(key=lambda x:x['priority'],reverse=True)
-    coverage=[{'source_id':sid,'title':next(x['title'] for x in data['evidence'] if x['id']==sid),'status':'cited by model' if any(c['source_id']==sid for c in clean) else 'not assessed by model'} for sid in sources]
+    coverage=[{'source_id':sid,'title':next(x['title'] for x in data['evidence'] if x['id']==sid),'status':'cited in this review' if any(c['source_id']==sid for c in clean) else 'not cited in this review'} for sid in sources]
     return {'claims':clean,'source_coverage':coverage,'unknowns':unknowns,'experiments':ex,'warning':'Exact quotation checks verify traceability, not truth or whether an observation follows from its quote. Review every claim. Priority is an unvalidated heuristic, not a probability.'}
 
 def model_analyze(data):
@@ -117,27 +120,73 @@ def analyze(data):
     with LOCK,connect() as db: db.execute('INSERT INTO reviews VALUES (?,?,?,?,?)',(rid,record['created'],json.dumps(data),json.dumps({'result':result,'runtime':meta}),record['mode']))
     return record
 
+def decision_details(data, evidence, result, choice):
+    source_ids={s['id'] for s in evidence}
+    ids=data.get('evidence_source_ids')
+    if not isinstance(ids,list) or not 1<=len(ids)<=len(source_ids) or any(not isinstance(s,str) or s not in source_ids for s in ids) or len(ids)!=len(set(ids)):
+        raise ValueError('Select at least one valid, distinct source that shaped your decision.')
+    challenge=data.get('challenge')
+    if challenge is not None:
+        if not isinstance(challenge,dict) or challenge.get('kind') not in ('claim','omission'):
+            raise ValueError('Choose whether you are correcting an observation or adding a missed source.')
+        kind=challenge['kind']; idx=challenge.get('claim_index'); sid=challenge.get('source_id')
+        correction=challenge.get('correction')
+        if not isinstance(sid,str) or sid not in ids or not isinstance(correction,str) or not 10<=len(correction.strip())<=2000:
+            raise ValueError('For a correction, choose a cited decision source and explain what changes (10–2,000 characters).')
+        if kind=='claim' and (type(idx) is not int or not 0<=idx<len(result['claims'])):
+            raise ValueError('Select an observation from this review to correct.')
+        if kind=='omission' and (idx is not None or any(c['source_id']==sid for c in result['claims'])):
+            raise ValueError('For a missed source, choose one not cited in this review.')
+        challenge={'kind':kind,'claim_index':idx,'source_id':sid,'correction':correction.strip()}
+    selection=data.get('experiment_selection')
+    stop=data.get('stop_condition')
+    if not isinstance(stop,str) or not 10<=len(stop.strip())<=2000:
+        raise ValueError('State an observable stop or revisit condition (10–2,000 characters).')
+    if type(selection) is int and 0<=selection<len(result['experiments']):
+        experiment={'kind':'suggested','index':selection,'proposal':result['experiments'][selection]}
+    elif selection=='custom':
+        text=data.get('custom_experiment')
+        if not isinstance(text,str) or not 10<=len(text.strip())<=2000:
+            raise ValueError('Describe your own experiment (10–2,000 characters).')
+        experiment={'kind':'custom','method':text.strip()}
+    elif selection=='none' and choice=='pause':
+        experiment={'kind':'none'}
+    else:
+        raise ValueError('Choose a proposed experiment, write your own, or choose no experiment for a pause.')
+    return {'evidence_source_ids':ids,'challenge':challenge,'experiment':experiment,'stop_condition':stop.strip()}
+
 def save_decision(data):
     rid=data.get('review_id');choice=data.get('choice');reason=data.get('reason','');revised=data.get('revised_hypothesis','')
     if choice not in ('continue','revise','pause'):raise ValueError('Choose continue, revise, or pause.')
     if not isinstance(reason,str) or not 20<=len(reason.strip())<=4000:raise ValueError('Record your own reasoning (20–4,000 characters), including the evidence and uncertainty that matter.')
     if not isinstance(revised,str) or len(revised)>2000 or (choice=='revise' and len(revised.strip())<8):raise ValueError('A revised hypothesis is required when choosing revise.')
     with LOCK,connect() as db:
-        if not db.execute('SELECT id FROM reviews WHERE id=?',(rid,)).fetchone():raise ValueError('Review not found. Analyze evidence first.')
+        review=db.execute('SELECT input,output FROM reviews WHERE id=?',(rid,)).fetchone()
+        if not review:raise ValueError('Review not found. Analyze evidence first.')
+        prior=json.loads(review['output']); result=prior.get('result',prior)
+        details=decision_details(data,json.loads(review['input'])['evidence'],result,choice)
         prev=db.execute('SELECT record_hash FROM decisions ORDER BY id DESC LIMIT 1').fetchone(); prev=prev[0] if prev else ''
-        row={'review_id':rid,'created':now(),'choice':choice,'reason':reason.strip(),'revised_hypothesis':revised.strip(),'previous_hash':prev}
-        h=hashlib.sha256(json.dumps(row,sort_keys=True).encode()).hexdigest()
+        row={'review_id':rid,'created':now(),'choice':choice,'reason':reason.strip(),'revised_hypothesis':revised.strip() if choice=='revise' else '','previous_hash':prev}
+        h=hashlib.sha256(json.dumps(dict(row,human_review=details),sort_keys=True).encode()).hexdigest()
         cur=db.execute('INSERT INTO decisions(review_id,created,choice,reason,revised_hypothesis,previous_hash,record_hash) VALUES (?,?,?,?,?,?,?)',tuple(row.values())+(h,))
-        return dict(row,id=cur.lastrowid,record_hash=h)
+        db.execute('INSERT INTO decision_details VALUES (?,?)',(cur.lastrowid,json.dumps(details,ensure_ascii=False)))
+        return dict(row,id=cur.lastrowid,record_hash=h,human_review=details)
+
+def decision_view(row):
+    data=dict(row)
+    detail=data.pop('details',None)
+    return dict(data,human_review=json.loads(detail) if detail else None)
 
 def history():
-    with connect() as db:return [dict(row) for row in db.execute('SELECT * FROM decisions ORDER BY id DESC LIMIT 100')]
+    with connect() as db:
+        return [decision_view(row) for row in db.execute('SELECT d.*,x.details FROM decisions d LEFT JOIN decision_details x ON x.decision_id=d.id ORDER BY d.id DESC LIMIT 100')]
 
 def export_review(rid):
     with connect() as db:
-        r=db.execute('SELECT * FROM reviews WHERE id=?',(rid,)).fetchone();d=db.execute('SELECT * FROM decisions WHERE review_id=? ORDER BY id',(rid,)).fetchall()
+        r=db.execute('SELECT * FROM reviews WHERE id=?',(rid,)).fetchone()
+        d=db.execute('SELECT d.*,x.details FROM decisions d LEFT JOIN decision_details x ON x.decision_id=d.id WHERE d.review_id=? ORDER BY d.id',(rid,)).fetchall()
         if not r or not d:raise ValueError('Export is locked until a human decision and rationale are recorded.')
-        return {'project':'FounderLab','exported':now(),'review':dict(id=r['id'],created=r['created'],input=json.loads(r['input']),output=json.loads(r['output']),mode=r['mode']),'decisions':[dict(x) for x in d],'disclaimer':'Decision support only. Synthetic walkthroughs are not real customer validation. No external action has been taken.'}
+        return {'project':'FounderLab','schema_version':2,'exported':now(),'review':dict(id=r['id'],created=r['created'],input=json.loads(r['input']),output=json.loads(r['output']),mode=r['mode']),'decisions':[decision_view(x) for x in d],'disclaimer':'Decision support only. Synthetic walkthroughs are not real customer validation. No external action has been taken.'}
 
 class Handler(BaseHTTPRequestHandler):
     def reply(self,obj,status=200):

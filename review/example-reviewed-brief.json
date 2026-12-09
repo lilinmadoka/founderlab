@@ -1,0 +1,156 @@
+{
+  "project": "FounderLab",
+  "schema_version": 2,
+  "exported": "2026-12-09T18:28:55.220409+00:00",
+  "review": {
+    "id": "69fce42a6fb2e080407afabe",
+    "created": "2026-12-09T18:28:55.217484+00:00",
+    "input": {
+      "hypothesis": "University lab managers will pay for an AI microscopy training platform to reduce onboarding time.",
+      "evidence": [
+        {
+          "id": "S1",
+          "title": "Synthetic student interview",
+          "text": "I find the microscope controls confusing. I would try a free simulator before my first lab session. I do not control the lab budget."
+        },
+        {
+          "id": "S2",
+          "title": "Synthetic lab manager interview",
+          "text": "New students need two supervised sessions. We already use a free training manual. A new software purchase requires department approval and evidence of reduced supervision time."
+        },
+        {
+          "id": "S3",
+          "title": "Synthetic procurement note",
+          "text": "The department has not allocated budget for training software this year. The next budget review is in six months."
+        }
+      ],
+      "synthetic": true
+    },
+    "output": {
+      "result": {
+        "claims": [
+          {
+            "stance": "support",
+            "text": "A student reports difficulty with controls, suggesting a training need, not willingness to pay.",
+            "source_id": "S1",
+            "quote": "I find the microscope controls confusing.",
+            "citation_verified": true
+          },
+          {
+            "stance": "counter",
+            "text": "The interested student is not the buyer.",
+            "source_id": "S1",
+            "quote": "I do not control the lab budget.",
+            "citation_verified": true
+          },
+          {
+            "stance": "counter",
+            "text": "Procurement and proof of reduced supervision are prerequisites, not yet achieved.",
+            "source_id": "S2",
+            "quote": "A new software purchase requires department approval and evidence of reduced supervision time.",
+            "citation_verified": true
+          },
+          {
+            "stance": "counter",
+            "text": "No current software budget is allocated in this fictional case.",
+            "source_id": "S3",
+            "quote": "The department has not allocated budget for training software this year.",
+            "citation_verified": true
+          }
+        ],
+        "source_coverage": [
+          {
+            "source_id": "S1",
+            "title": "Synthetic student interview",
+            "status": "cited in this review"
+          },
+          {
+            "source_id": "S2",
+            "title": "Synthetic lab manager interview",
+            "status": "cited in this review"
+          },
+          {
+            "source_id": "S3",
+            "title": "Synthetic procurement note",
+            "status": "cited in this review"
+          }
+        ],
+        "unknowns": [
+          "Would an authorized buyer commit budget at a specific price?",
+          "Does simulator training reduce real supervision time without worsening safety or errors?"
+        ],
+        "experiments": [
+          {
+            "title": "Interview budget owners before building",
+            "method": "Ask five authorized department buyers about the last training purchase, approval path, and a concrete pilot offer. Do not treat polite interest as a purchase commitment.",
+            "success_criterion": "Proposed threshold: at least two buyers agree to a documented, budget-linked pilot discussion. Revisit this threshold with the founder before testing.",
+            "impact": 5,
+            "uncertainty": 5,
+            "discrimination": 4,
+            "cost": 2,
+            "priority": 50.0
+          },
+          {
+            "title": "Measure supervision in a small safe pilot",
+            "method": "With instructor approval, compare existing training against a prototype using a pre-defined task; record supervision minutes and errors. No unsupervised equipment use.",
+            "success_criterion": "Proposed threshold: lower supervision time with no increased errors; choose sample size and acceptable difference before running.",
+            "impact": 4,
+            "uncertainty": 4,
+            "discrimination": 4,
+            "cost": 4,
+            "priority": 16.0
+          }
+        ],
+        "warning": "Exact quotation checks verify traceability, not truth or whether an observation follows from its quote. Review every claim. Priority is an unvalidated heuristic, not a probability."
+      },
+      "runtime": {
+        "model": null,
+        "provider": null,
+        "usage": null,
+        "disclosure": "Static synthetic walkthrough. No model was called. Not performance evidence."
+      }
+    },
+    "mode": "demo"
+  },
+  "decisions": [
+    {
+      "id": 1,
+      "review_id": "69fce42a6fb2e080407afabe",
+      "created": "2026-12-09T18:28:55.219819+00:00",
+      "choice": "revise",
+      "reason": "Student interest does not establish procurement authority. The department has no current software budget, so test who can fund a future pilot.",
+      "revised_hypothesis": "A university department budget owner will consider a scoped pilot in the next budget cycle.",
+      "previous_hash": "",
+      "record_hash": "7c5f7837b3270a73552b273dfa707f077b55bb9bae2d12dbe5eb1084e61f4f5f",
+      "human_review": {
+        "evidence_source_ids": [
+          "S1",
+          "S3"
+        ],
+        "challenge": {
+          "kind": "claim",
+          "claim_index": 0,
+          "source_id": "S3",
+          "correction": "Student difficulty suggests a need, but the procurement note contradicts an assumption of immediate purchasing capacity."
+        },
+        "experiment": {
+          "kind": "suggested",
+          "index": 0,
+          "proposal": {
+            "title": "Interview budget owners before building",
+            "method": "Ask five authorized department buyers about the last training purchase, approval path, and a concrete pilot offer. Do not treat polite interest as a purchase commitment.",
+            "success_criterion": "Proposed threshold: at least two buyers agree to a documented, budget-linked pilot discussion. Revisit this threshold with the founder before testing.",
+            "impact": 5,
+            "uncertainty": 5,
+            "discrimination": 4,
+            "cost": 2,
+            "priority": 50.0
+          }
+        },
+        "stop_condition": "Pause if no authorized budget owner identifies a funded path after five interviews."
+      }
+    }
+  ],
+  "disclaimer": "Decision support only. Synthetic walkthroughs are not real customer validation. No external action has been taken.",
+  "review_artifact": "Automated scripted synthetic example, not a human participant, customer or live model output."
+}
