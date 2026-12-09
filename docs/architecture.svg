@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+<title id="title">FounderLab architecture</title><desc id="desc">The founder supplies the hypothesis and excerpts. A local open-weight model proposes an evidence review. Deterministic validation checks exact quotations. The founder records the decision before export. Decisions are stored locally.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#527869"/></marker></defs>
+<rect width="1200" height="620" rx="25" fill="#f2f7f3"/>
+<g font-family="system-ui,sans-serif" fill="#132c24">
+<text x="55" y="77" font-size="43" font-weight="750">FounderLab · Decision workflow</text>
+<text x="57" y="112" font-size="19" fill="#476457">Local workbench for challenging a startup assumption</text>
+<g fill="#fff" stroke="#b1cab9" stroke-width="2">
+<rect x="55" y="184" width="253" height="115" rx="16"/><rect x="364" y="184" width="225" height="115" rx="16"/>
+<rect x="646" y="184" width="255" height="115" rx="16"/><rect x="955" y="184" width="192" height="115" rx="16" fill="#e0f4bf" stroke="#6a8d50"/>
+<rect x="350" y="426" width="244" height="115" rx="16"/><rect x="646" y="426" width="255" height="115" rx="16"/>
+</g>
+<g stroke="#527869" stroke-width="3" marker-end="url(#arrow)" fill="none"><path d="M313 241h44"/><path d="M595 241h44"/><path d="M907 241h41"/><path d="M1050 302v64H777v52"/><path d="M640 481h-39"/></g>
+<g font-size="19" font-weight="750">
+<text x="77" y="219">1 · Founder input</text><text x="385" y="219">2 · Local model</text><text x="668" y="219">3 · Citation check</text>
+<text x="975" y="219">4 · Human decision</text><text x="668" y="460">5 · Decision history</text><text x="373" y="460">6 · Export</text></g>
+<g font-size="16" fill="#3b594c">
+<text x="77" y="250">One testable hypothesis</text><text x="77" y="274">Excerpts with source IDs</text>
+<text x="386" y="250">Proposes evidence mapping</text><text x="386" y="274">and validation experiments</text>
+<text x="668" y="250">Verify IDs and exact quotes</text><text x="668" y="274">Flag gaps; rank experiments</text>
+<text x="975" y="250">Continue, revise or pause</text><text x="975" y="274">Founder enters the reason</text>
+<text x="668" y="491">Keep earlier decisions</text><text x="668" y="515">and their evidence trail</text>
+<text x="373" y="491">Reviewable decision brief</text><text x="373" y="515">available after checkpoint</text>
+</g></g></svg>
