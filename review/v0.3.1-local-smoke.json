@@ -1,0 +1,339 @@
+{
+  "kind": "Near-final v0.3.1 Linux CPU software smoke on fictional cases. Not human time saved, not a remote benchmark, and not scored semantic quality.",
+  "runs": [
+    {
+      "case": "M",
+      "sources": 7,
+      "words": 1223,
+      "success": true,
+      "processed": 7,
+      "cited": 3,
+      "exact_spans": 5,
+      "claims": 5,
+      "cited_source_ids": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "counter_source_ids": [],
+      "quarantined": 0,
+      "rule_cue_source_ids": [
+        "M5"
+      ],
+      "exact_rule_cues": 4,
+      "stages": [
+        {
+          "stage": "grounding",
+          "calls": 1,
+          "retries": 0,
+          "repair_retries": 0,
+          "transport_retries": 0,
+          "request_attempts": 1,
+          "elapsed_ms": 41121,
+          "source_ids": [
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7"
+          ],
+          "usage": {
+            "input_tokens": 3351,
+            "output_tokens": 156
+          },
+          "original_passages": 87,
+          "accepted_observations": 5,
+          "quarantined_observations": 0
+        },
+        {
+          "stage": "red_team",
+          "calls": 1,
+          "retries": 0,
+          "repair_retries": 0,
+          "transport_retries": 0,
+          "request_attempts": 1,
+          "elapsed_ms": 36191,
+          "source_ids": [
+            "M5",
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M6",
+            "M7"
+          ],
+          "usage": {
+            "input_tokens": 3529,
+            "output_tokens": 32
+          },
+          "original_passages": 87,
+          "accepted_observations": 0,
+          "quarantined_observations": 0
+        },
+        {
+          "stage": "experiments",
+          "calls": 1,
+          "retries": 0,
+          "repair_retries": 0,
+          "transport_retries": 0,
+          "request_attempts": 1,
+          "elapsed_ms": 9834,
+          "source_ids": [
+            "M1",
+            "M3",
+            "M2",
+            "M5"
+          ],
+          "usage": {
+            "input_tokens": 552,
+            "output_tokens": 94
+          },
+          "passage_refs": [
+            "P12",
+            "P30",
+            "P15",
+            "P26",
+            "P38",
+            "P54",
+            "P55",
+            "P57",
+            "P56"
+          ]
+        }
+      ],
+      "runtime": {
+        "model": "qwen2.5-1.5b-instruct",
+        "provider": "openai",
+        "model_context": 16384,
+        "usage": {
+          "input_tokens": 7432,
+          "output_tokens": 282
+        },
+        "network": "Loopback only"
+      },
+      "elapsed_s": 87.16
+    },
+    {
+      "case": "R",
+      "sources": 7,
+      "words": 1238,
+      "success": true,
+      "processed": 7,
+      "cited": 1,
+      "exact_spans": 5,
+      "claims": 5,
+      "cited_source_ids": [
+        "R1"
+      ],
+      "counter_source_ids": [
+        "R1"
+      ],
+      "quarantined": 0,
+      "rule_cue_source_ids": [
+        "R3"
+      ],
+      "exact_rule_cues": 1,
+      "stages": [
+        {
+          "stage": "grounding",
+          "calls": 1,
+          "retries": 0,
+          "repair_retries": 0,
+          "transport_retries": 0,
+          "request_attempts": 1,
+          "elapsed_ms": 46995,
+          "source_ids": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "R6",
+            "R7"
+          ],
+          "usage": {
+            "input_tokens": 3287,
+            "output_tokens": 183
+          },
+          "original_passages": 84,
+          "accepted_observations": 5,
+          "quarantined_observations": 0
+        },
+        {
+          "stage": "red_team",
+          "calls": 1,
+          "retries": 0,
+          "repair_retries": 0,
+          "transport_retries": 0,
+          "request_attempts": 1,
+          "elapsed_ms": 32224,
+          "source_ids": [
+            "R3",
+            "R1",
+            "R2",
+            "R4",
+            "R5",
+            "R6",
+            "R7"
+          ],
+          "usage": {
+            "input_tokens": 3484,
+            "output_tokens": 36
+          },
+          "original_passages": 84,
+          "accepted_observations": 0,
+          "quarantined_observations": 0
+        },
+        {
+          "stage": "experiments",
+          "calls": 1,
+          "retries": 0,
+          "repair_retries": 0,
+          "transport_retries": 0,
+          "request_attempts": 1,
+          "elapsed_ms": 10662,
+          "source_ids": [
+            "R1",
+            "R3"
+          ],
+          "usage": {
+            "input_tokens": 502,
+            "output_tokens": 138
+          },
+          "passage_refs": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P32"
+          ]
+        }
+      ],
+      "runtime": {
+        "model": "qwen2.5-1.5b-instruct",
+        "provider": "openai",
+        "model_context": 16384,
+        "usage": {
+          "input_tokens": 7273,
+          "output_tokens": 357
+        },
+        "network": "Loopback only"
+      },
+      "elapsed_s": 89.89
+    },
+    {
+      "case": "S",
+      "sources": 7,
+      "words": 1239,
+      "success": true,
+      "processed": 7,
+      "cited": 1,
+      "exact_spans": 5,
+      "claims": 5,
+      "cited_source_ids": [
+        "S1"
+      ],
+      "counter_source_ids": [],
+      "quarantined": 0,
+      "rule_cue_source_ids": [],
+      "exact_rule_cues": 0,
+      "stages": [
+        {
+          "stage": "grounding",
+          "calls": 1,
+          "retries": 0,
+          "repair_retries": 0,
+          "transport_retries": 0,
+          "request_attempts": 1,
+          "elapsed_ms": 42759,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "usage": {
+            "input_tokens": 3411,
+            "output_tokens": 175
+          },
+          "original_passages": 81,
+          "accepted_observations": 5,
+          "quarantined_observations": 0
+        },
+        {
+          "stage": "red_team",
+          "calls": 1,
+          "retries": 0,
+          "repair_retries": 0,
+          "transport_retries": 0,
+          "request_attempts": 1,
+          "elapsed_ms": 37251,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7"
+          ],
+          "usage": {
+            "input_tokens": 3565,
+            "output_tokens": 34
+          },
+          "original_passages": 81,
+          "accepted_observations": 0,
+          "quarantined_observations": 0
+        },
+        {
+          "stage": "experiments",
+          "calls": 1,
+          "retries": 0,
+          "repair_retries": 0,
+          "transport_retries": 0,
+          "request_attempts": 1,
+          "elapsed_ms": 12136,
+          "source_ids": [
+            "S1"
+          ],
+          "usage": {
+            "input_tokens": 446,
+            "output_tokens": 156
+          },
+          "passage_refs": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ]
+        }
+      ],
+      "runtime": {
+        "model": "qwen2.5-1.5b-instruct",
+        "provider": "openai",
+        "model_context": 16384,
+        "usage": {
+          "input_tokens": 7422,
+          "output_tokens": 365
+        },
+        "network": "Loopback only"
+      },
+      "elapsed_s": 92.15
+    }
+  ],
+  "configuration": {
+    "runtime": "llama-cpp-python 0.3.38",
+    "model": "Qwen2.5-1.5B-Instruct GGUF Q4_K_M",
+    "configured_context": 16384,
+    "threads": 4,
+    "data": "Frozen fictional long pilot cases; normal three-stage review"
+  },
+  "version_note": "The near-final build ran before the final regression for a short sentence separated by extreme whitespace. This regression is covered by the release unit tests; the live cases do not exercise that edge."
+}

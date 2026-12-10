@@ -1,4 +1,4 @@
-# FounderLab v0.3 · live model routes for reviewers
+# FounderLab v0.3.1 · live model routes for reviewers
 
 ## Use the verified type of local setup first
 
@@ -13,18 +13,37 @@ FOUNDERLAB_MODEL=qwen2.5-1.5b-instruct \
 python3 app.py
 ```
 
-“OpenAI-compatible” here describes the protocol, not the vendor: this local path doesn't contact OpenAI. For Ollama, set the local URL and model ID instead and use `FOUNDERLAB_MODEL_API=ollama`. Availability and model quality differ between setups. Do not expose this single-workspace server to an untrusted network.
+“OpenAI-compatible” here describes the protocol, not the vendor: this local path doesn't contact OpenAI. For Ollama, set the local URL, installed model ID, and `FOUNDERLAB_MODEL_API=ollama`. For example, on a machine with an installed model that supports the configured context:
+
+```sh
+FOUNDERLAB_MODEL_API=ollama FOUNDERLAB_MODEL=qwen2.5:7b \
+FOUNDERLAB_MODEL_URL=http://127.0.0.1:11434 \
+FOUNDERLAB_MODEL_CONTEXT=16384 python3 app.py
+```
+
+Set `FOUNDERLAB_MODEL_CONTEXT` to the actual capacity available to FounderLab (4,096–131,072; default 4,096 local and 16,384 hosted). If using the bundled llama-cpp runner, set the same value in **both terminals**. The batcher estimates message size; this is not an exact provider tokenizer or rate-limit predictor. Check the returned trace. Availability, memory and model quality differ by machine. No Apple Silicon Ollama 7B/8B verification is claimed. Do not expose the single-workspace server to an untrusted network.
 
 ## Optional hosted test route: Groq, explicitly selected, synthetic packs only
 
-The code includes an opt-in adapter for one hosted provider; no local request is silently forwarded. To test a no-cost hosted option, the operator must already have a Groq project on a no-charge plan and check the [current model access and rate limits](https://console.groq.com/docs/rate-limits). Example model: `openai/gpt-oss-20b` if the project allows it. The app cannot verify billing settings. Set your key through your terminal's secret manager or environment, never a repository, webpage, screenshot or chat message. Start with:
+Hosted adapters are opt-in and synthetic-only; no local request is silently forwarded. To test a no-cost hosted option, the operator must already have a Groq project on a no-charge plan and check the [current model access and rate limits](https://console.groq.com/docs/rate-limits). Example model: `openai/gpt-oss-20b` if the project allows it. The app cannot verify billing settings. Set your key through your terminal's secret manager or environment, never a repository, webpage, screenshot or chat message. Start with:
 
 ```sh
 FOUNDERLAB_ALLOW_REMOTE=1 FOUNDERLAB_MODEL_API=groq \
 FOUNDERLAB_MODEL=openai/gpt-oss-20b python3 app.py
 ```
 
-The adapter sends approved synthetic input to the fixed Groq API endpoint using [JSON output](https://console.groq.com/docs/structured-outputs) and validates its responses locally. Requests can be rate-limited, retried once at the same provider for short transient delays, or fail. No provider or paid model fallback. Review Groq's [data controls](https://console.groq.com/docs/your-data); use the local route for authorized real interviews. No Groq credentials are bundled; automated transport tests do not prove availability, price, quality or latency for a real hosted account. No production multi-tenant hosted deployment is claimed.
+The adapter sends approved synthetic input to the fixed Groq API endpoint using [JSON output](https://console.groq.com/docs/structured-outputs) and validates its responses locally. The API can throttle even a three-call review: its limit is per account/organization, and concurrent runs, retries and reasoning tokens can share it. Use the limits shown for your own account. One attempted repair per stage is allowed for invalid JSON or schema; short transient transport retries stay on the same provider. The trace separates logical calls, repair and transport retries. There is no provider or paid model fallback. Review Groq's [data controls](https://console.groq.com/docs/your-data); use the local route for authorized real interviews. No Groq credentials are bundled; automated transport tests do not prove availability, price, quality or latency for a real hosted account. No production multi-tenant hosted deployment is claimed.
+
+## Optional OpenRouter Free preset (not verified live)
+
+This is a separate, synthetic-only preset, not automatic fallback for Groq. It pins the [free Qwen model](https://openrouter.ai/qwen/qwen3-coder:free) and requires one specific upstream that still serves that free variant with JSON object mode. It does not use the random free-model router. Set the key with your terminal's secret manager, not as an argument or a literal checked into the command. Set the upstream slug as shown in your current [routing options](https://openrouter.ai/docs/guides/routing/provider-selection), then run:
+
+```sh
+FOUNDERLAB_ALLOW_REMOTE=1 FOUNDERLAB_MODEL_API=openrouter-free \
+FOUNDERLAB_MODEL=qwen/qwen3-coder:free python3 app.py
+```
+
+The process expects `OPENROUTER_API_KEY` and `OPENROUTER_PROVIDER`. The request pins the upstream, sets zero price ceilings and disables provider fallback. If free capacity for the selected model/upstream is unavailable, this mode should fail rather than select a paid or different model. Review how the service and upstream handle input; use only fictional cases. This preset was verified with mocked HTTP only. Gemini is not configured in this patch.
 
 ## Replay the technical cases
 
@@ -40,7 +59,7 @@ The Dockerfile packages the app and optional preview entry point, not an inferen
 
 ### Optional isolated browser preview (not deployed)
 
-The separate `hosted_trial.py` entry point is **off by default**. It issues a random HttpOnly, SameSite cookie (Secure by default), starts a separate temporary SQLite file per browser session, rejects analysis unless inputs are explicitly labeled synthetic, expires inactive sessions after 20 minutes, and limits inference to one concurrent run and three analyzes per network peer per five minutes. A test checks that an unrelated browser cannot load another browser's saved review. The application ignores untrusted forwarded client-IP headers; behind a shared proxy the application limit may apply jointly. Apply a per-client rate limit at your trusted edge if deploying this. Data and cookies are for disposable fictional testing, not customer interviews.
+The separate `hosted_trial.py` entry point is **off by default**. It uses disposable per-session SQLite state and accepts only approved synthetic evidence for live inference. Static walkthroughs and invalid requests do not count against inference quotas. Read the [Spaces guide](../README_SPACES.md) for current quota defaults, secret handling, and limits. No hosted service is deployed.
 
 For a loopback-only HTTP check:
 

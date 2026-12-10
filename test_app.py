@@ -179,4 +179,105 @@ class FounderLabTest(unittest.TestCase):
    post('/api/decision',self.decision(r))
    self.assertEqual(post('/api/export',{'review_id':r['id']})['review']['mode'],'demo')
   finally:server.shutdown();server.server_close()
+class Model31Test(unittest.TestCase):
+ def setUp(self):
+  from unittest.mock import patch
+  self.patch=patch
+  temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
+  d=patch.object(app,'DB',Path(temp.name)/'test.sqlite3');d.start();self.addCleanup(d.stop)
+  self.env=patch.dict('os.environ',{'FOUNDERLAB_MODEL_CONTEXT':'16384'});self.env.start();self.addCleanup(self.env.stop)
+
+ def reply(self,msgs,schema,max_tokens,change=lambda data,stage:data):
+  body=json.loads(msgs[1]['content']);props=schema['properties']
+  if 'experiments' in props:stage='experiments';result={'experiments':app.SAMPLE_ANALYSIS['experiments'][:1]}
+  else:
+   red='open_question' in props;stage='red' if red else 'ground'
+   row=next((x for x in body['passages'] if 'No budget.' in x[-1]),body['passages'][0])
+   result={'findings':[{'ref':row[0],'observation':('The interview records a budget constraint.' if red else 'The evidence records a purchasing constraint.'),'stance':'counter'}]}
+   if red:result['open_question']='Which future budget could cover the purchase?'
+  value=change(result,stage)
+  return {'choices':[{'finish_reason':'stop','message':{'content':value if isinstance(value,str) else json.dumps(value)}}],
+          'usage':{'prompt_tokens':100,'completion_tokens':20}}
+
+ def test_short_decisive_sentence_accepted_in_both_stages_with_exact_unicode_offsets(self):
+  for text in ('🧪 Students liked the demo.  No budget. Next review is May.',
+               '  No budget.\nNext review is May.','  No budget.  ',
+               'Students liked the demo.'+' '*1800+'No budget.'+' '*1800+'More interviews are planned.'):
+   with self.subTest(text=text):
+    pack=dict(hypothesis='An authorized buyer will pay this quarter.',synthetic=True,evidence=[dict(id='A',title='Procurement interview',text=text)])
+    with self.patch.object(app,'MODEL_API','groq'),self.patch('model_transport.groq_complete',side_effect=lambda model,*args,**kw:self.reply(*args,**kw)):
+     review=app.analyze(pack)
+    out=review['output'];self.assertEqual(out['quarantine'],[])
+    self.assertEqual([c['stage'] for c in out['claims']],['grounding','red_team'])
+    for c in out['claims']+out['risk_signals']:
+     self.assertIn('No budget.',c['quote']);self.assertEqual(text[c['span_start']:c['span_end']],c['quote'])
+     if text.strip()!='No budget.' and len(text)<960:self.assertGreater(len(c['quote']),len('No budget.'))
+
+ def test_long_packs_large_context_three_logical_calls_all_sources(self):
+  from agent_pipeline import passages,batch_units
+  packs=json.loads((app.ROOT/'docs/pilot-v03/cases.json').read_text())
+  for pack in packs:
+   with self.subTest(case=pack['case_id']):
+    units=passages(pack);self.assertGreater(len(batch_units(units,4096,pack['hypothesis'])),1)
+    with self.patch.object(app,'MODEL_API','groq'),self.patch('model_transport.groq_complete',side_effect=lambda model,*args,**kw:self.reply(*args,**kw)) as remote:
+     out,meta=app.model_analyze(dict(pack,synthetic=True))
+    self.assertEqual(remote.call_count,3); self.assertEqual([t['request_attempts'] for t in out['trace']],[1,1,1])
+    for t in out['trace'][:2]:
+     self.assertEqual(t['original_passages'],len(units));self.assertEqual(len(t['source_ids']),7)
+    self.assertEqual(meta['model_context'],16384)
+
+ def test_json_and_schema_repair_traced_and_metered(self):
+  seen=set()
+  def change(value,stage):
+   if stage in seen:return value
+   seen.add(stage)
+   if stage=='ground':return 'not JSON'
+   if stage=='red':return dict(value,findings=[dict(value['findings'][0],ref='Punknown')])
+   return {'experiments':[dict(value['experiments'][0],cost=True)]}
+  with self.patch.object(app,'MODEL_API','groq'),self.patch('model_transport.groq_complete',side_effect=lambda model,*args,**kw:self.reply(*args,**kw,change=change)) as remote:
+   r=app.analyze(app.SAMPLE)
+  self.assertEqual(remote.call_count,6);self.assertEqual(r['runtime']['usage'],dict(input_tokens=600,output_tokens=120))
+  for t in r['trace']:
+   self.assertEqual((t['calls'],t['request_attempts'],t['repair_retries'],t['transport_retries'],t['retries']),(1,2,1,0,1))
+  for i in (0,2,4):
+   a=remote.call_args_list[i].args[1];b=remote.call_args_list[i+1].args[1]
+   self.assertEqual(a[1],b[1]);self.assertIn('previous response',b[0]['content']);self.assertNotIn('not JSON',b[0]['content'])
+
+ def test_repeat_invalid_reply_or_truncation_does_not_save(self):
+  for raw,attempts in [({'choices':[{'message':{'content':'{}'}}]},2),
+                       ({'truncated':True},1),
+                       ({'choices':[{'finish_reason':'length','message':{'content':'{}'}}]},1)]:
+   with self.subTest(raw=raw),self.patch.object(app,'MODEL_API','groq'),self.patch('model_transport.groq_complete',return_value=raw) as remote:
+    with self.assertRaises(ValueError):app.analyze(app.SAMPLE)
+    self.assertEqual(remote.call_count,attempts)
+    with app.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM reviews').fetchone()[0],0)
+
+ def test_no_second_repair_for_later_batch_in_same_stage(self):
+  pack=json.loads((app.ROOT/'docs/pilot-v03/cases.json').read_text())[0]
+  calls=[]
+  def change(data,stage):
+   calls.append(stage);return data if len(calls)==2 else 'bad JSON'
+  with self.patch.dict('os.environ',{'FOUNDERLAB_MODEL_CONTEXT':'4096'}), self.patch.object(app,'MODEL_API','groq'),self.patch('model_transport.groq_complete',side_effect=lambda model,*args,**kw:self.reply(*args,**kw,change=change)):
+   with self.assertRaisesRegex(ValueError,'repair limit'):app.analyze(dict(pack,synthetic=True))
+  self.assertEqual(calls,['ground']*3)
+
+ def test_context_guard_and_matching_ollama_option(self):
+  from io import BytesIO
+  requests=[]
+  def send(req,**kwargs):
+   payload=json.loads(req.data);requests.append(payload)
+   response=self.reply(payload['messages'],payload['format'],650)
+   return BytesIO(json.dumps({'message':response['choices'][0]['message'],'prompt_eval_count':5000,'eval_count':20}).encode())
+  with self.patch.object(app,'MODEL_API','ollama'),self.patch('app.urllib.request.urlopen',side_effect=send):
+   app.model_analyze(app.SAMPLE)
+   self.assertTrue(all(p['options']['num_ctx']==16384 for p in requests))
+   with self.patch.dict('os.environ',{'FOUNDERLAB_MODEL_CONTEXT':'4096'}),self.assertRaisesRegex(ValueError,'context limit'):app.model_analyze(app.SAMPLE)
+   for invalid in ('n/a','0','131073'):
+    with self.patch.dict('os.environ',{'FOUNDERLAB_MODEL_CONTEXT':invalid}),self.assertRaisesRegex(ValueError,'MODEL_CONTEXT'):app.model_analyze(app.SAMPLE)
+
+ def test_openrouter_synthetic_only(self):
+  with self.patch.object(app,'MODEL_API','openrouter-free'),self.patch('model_transport.openrouter_free_complete') as send:
+   with self.assertRaisesRegex(ValueError,'synthetic'):app.model_analyze(dict(app.SAMPLE,synthetic=False))
+   send.assert_not_called()
+
 if __name__=='__main__':unittest.main(verbosity=2)

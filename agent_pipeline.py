@@ -3,6 +3,7 @@ import json
 import re
 import time
 
+SENTENCES=re.compile(r'[^.!?。！？\n]+(?:[.!?。！？]+|$)?|[.!?。！？]+')
 PUNCT=str.maketrans({'“':'"','”':'"','‘':"'",'’':"'",'\u00a0':' '})
 
 def normalized(s):
@@ -24,10 +25,19 @@ def check_claim(c,sources):
     if not meaningful(text,8) or len(text)>1500: raise ValueError('Invalid or empty observation text.')
     if not isinstance(sid,str) or sid not in sources or not meaningful(quote,5): raise ValueError('Citation validation failed: missing source or degenerate quotation.')
     source=sources[sid]
+    short_span=None
     if sum(not c.isspace() for c in quote)<12 and normalized(quote.strip())[0]!=normalized(source.strip())[0]:
-        raise ValueError('Citation validation failed: quote needs 12 non-whitespace characters unless it is the entire short source.')
+        # Large whitespace gaps may make a bounded neighbor merge impossible.
+        # In that case accept only a complete, meaningful literal sentence,
+        # never a cherry-picked short substring from a longer sentence.
+        sentence=next((m for m in SENTENCES.finditer(source) if m.group().strip()==quote.strip()),None)
+        if sentence is None:
+            raise ValueError('Citation validation failed: short quotes must be an entire original sentence or source.')
+        fragment=sentence.group()
+        short_span=(sentence.start()+len(fragment)-len(fragment.lstrip()),sentence.start()+len(fragment.rstrip()))
     a=source.find(quote)
-    if a>=0: b=a+len(quote)
+    if short_span is not None:a,b=short_span
+    elif a>=0: b=a+len(quote)
     else:
         ns,offsets=normalized(source);nq,_=normalized(quote.strip());i=ns.find(nq)
         if i<0: raise ValueError('Citation validation failed: quoted text not found in its named source.')
@@ -44,21 +54,43 @@ def passages(data):
     out=[]
     for src in data['evidence']:
         body=src['text']
-        for m in re.finditer(r'[^.!?。！？\n]+(?:[.!?。！？]+|$)?|[.!?。！？]+',body):
+        spans=[]
+        for m in SENTENCES.finditer(body):
             for start in range(m.start(),m.end(),480):
-                end=min(start+480,m.end()); t=body[start:end]; off=start+len(t)-len(t.lstrip()); t=t.strip()
-                if t: out.append(dict(ref='P'+str(len(out)+1),source_id=src['id'],title=src['title'],start=off,text=t))
+                t=body[start:min(start+480,m.end())]
+                if t.strip():
+                    spans.append((start+len(t)-len(t.lstrip()),start+len(t.rstrip())))
+        # Combine short sentences with one neighbor in this source, keeping the
+        # literal intervening space/punctuation and Unicode code-point offsets.
+        merged=[]
+        for a,b in spans:
+            if merged:
+                x,y=merged[-1]
+                if b-x<=960 and (sum(not ch.isspace() for ch in body[a:b])<12
+                                 or sum(not ch.isspace() for ch in body[x:y])<12):
+                    merged[-1]=(x,b);continue
+            merged.append((a,b))
+        for a,b in merged:
+            out.append(dict(ref='P'+str(len(out)+1),source_id=src['id'],title=src['title'],start=a,text=body[a:b]))
     return out
 
 def weight(s):
     # Conservative heuristic, NOT a model-specific tokenizer. Provider overflow fails closed.
     return sum(1 if ch.isascii() else len(ch.encode())*2 for ch in s)
 
-def batch_units(units):
+def batch_units(units,context=4096,hypothesis=''):
+    # Weighted text units, not tokens. Reserve room for prompts, JSON schema,
+    # first-pass observations and 650 output tokens. The runtime also checks
+    # actual reported prompt usage and rejects truncation instead of claiming coverage.
+    capacity=min(24000,3700+(context-4096)*2)
+    capacity-=max(0,weight(hypothesis)-512)
+    if capacity<512: raise ValueError('Hypothesis too long for the configured context.')
+    max_refs=max(28,min(240,context//100)) if context>4096 else 28
     batches=[];batch=[];used=0
     for u in units:
         w=weight(u['text'])+weight(u['title'])+len(u['source_id'])+48
-        if batch and (used+w>3700 or len(batch)>=28): batches.append(batch);batch=[];used=0
+        if w>capacity: raise ValueError('A passage exceeds the configured input budget; shorten the source title or increase model context.')
+        if batch and (used+w>capacity or len(batch)>=max_refs): batches.append(batch);batch=[];used=0
         batch.append(u);used+=w
     if batch:batches.append(batch)
     return batches
@@ -68,23 +100,25 @@ GROUND=TRUST+'Stage 1, evidence grounding. Select the most decision-relevant pas
 RED=TRUST+'Stage 2, independent skeptical reviewer. Re-read the original passages; look for the strongest constraint, contradiction, alternative explanation or missing proof, including evidence the first pass ignored. Prioritize actual operational and purchasing blockers over polite interest. First inspect review_cue_refs: these deterministic word matches are NOT evidence of risk by themselves. Verify each against its full quoted passage. When a passage explicitly denies budget or authority, report it as counter-evidence, not an unknown question. Select the strongest one or two original refs. If no passage supports a risk, return an empty findings array. Write a specific unanswered question; do not restate a known fact as unknown.'
 TEST=TRUST+'Stage 3, experiment designer. Given source-linked excerpts and open questions (rule_matched_excerpts are mechanical review cues, not model conclusions), design one small feasible experiment to disprove the hypothesis. Include a specific method, an observable proposed threshold and what contrary outcome would call for stopping. Use scores 1–5. A proposal is not a forecast or an observed outcome.'
 
-def run_pipeline(data, complete, validate, old_schema):
+def run_pipeline(data, complete, validate, old_schema, context=4096):
     from risk_cues import find_risk_cues
-    units=passages(data); batches=batch_units(units)
+    units=passages(data); batches=batch_units(units,context,data['hypothesis'])
     cues=find_risk_cues(units); cue_refs={c['ref'] for c in cues}
     if not batches: raise ValueError('No reviewable evidence passages.')
-    if weight(data['hypothesis'])>4300: raise ValueError('Hypothesis too long for the configured small context. Shorten the hypothesis; no evidence was silently truncated.')
+    if weight(data['hypothesis'])>max(4300,context): raise ValueError('Hypothesis too long for the configured small context. Shorten the hypothesis; no evidence was silently truncated.')
     if len(batches)>240: raise ValueError('Too many evidence segments for a bounded review. Split the pack; no review saved.')
     sources={s['id']:s['text'] for s in data['evidence']}
     traces=[];quarantine=[];claims=[];observed={};unknowns=[];seen=set()
     def trace(stage):
-        t=dict(stage=stage,calls=0,retries=0,elapsed_ms=0,source_ids=[],usage=dict(input_tokens=None,output_tokens=None))
+        t=dict(stage=stage,calls=0,retries=0,repair_retries=0,transport_retries=0,request_attempts=0,elapsed_ms=0,source_ids=[],usage=dict(input_tokens=None,output_tokens=None))
         traces.append(t);return t
     incomplete_usage=set()
     def call(t,instruction,body,schema,budget,ids):
         t0=time.monotonic()
         result,meta=complete([dict(role='system',content=instruction),dict(role='user',content=json.dumps(body,ensure_ascii=False,separators=(',',':')))],schema,budget)
         t['elapsed_ms']+=round((time.monotonic()-t0)*1000);t['calls']+=1;t['retries']+=meta.get('retries',0)
+        t['repair_retries']+=meta.get('repair_retries',0);t['transport_retries']+=meta.get('transport_retries',meta.get('retries',0))
+        t['request_attempts']+=1+meta.get('retries',0)
         t['source_ids']=list(dict.fromkeys(t['source_ids']+ids))
         for k,v in t['usage'].items():
             if type(meta.get(k)) is not int or meta[k]<0: incomplete_usage.add((t['stage'],k))

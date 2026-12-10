@@ -11,9 +11,11 @@ ROOT = Path(__file__).resolve().parent
 DB = Path(os.environ.get('FOUNDERLAB_DB', str(ROOT / 'founderlab.sqlite3')))
 REQUEST_DB = ContextVar('founderlab_request_db',default=None)
 SYNTHETIC_ONLY = ContextVar('founderlab_synthetic_only',default=False)
-MODEL = os.environ.get('FOUNDERLAB_MODEL', 'qwen3:4b')
 MODEL_URL = os.environ.get('FOUNDERLAB_MODEL_URL', 'http://127.0.0.1:11434').rstrip('/')
 MODEL_API = os.environ.get('FOUNDERLAB_MODEL_API', 'ollama')
+REMOTE_LABELS = {'groq':'Groq hosted','openrouter-free':'OpenRouter Free'}
+from model_transport import FREE_MODEL
+MODEL = os.environ.get('FOUNDERLAB_MODEL', {'openrouter-free':FREE_MODEL,'groq':'openai/gpt-oss-20b'}.get(MODEL_API,'qwen3:4b'))
 LOCK = threading.Lock()
 SCHEMA = {"type":"object","properties":{
  "claims":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"object","properties":{"stance":{"type":"string","enum":["support","counter","unknown"]},"text":{"type":"string"},"source_id":{"type":"string"},"quote":{"type":"string"}},"required":["stance","text","source_id","quote"],"additionalProperties":False}},
@@ -124,40 +126,90 @@ def validate_result(result, data):
     coverage=[{'processed':False,'stages':[],'cited':any(c['source_id']==sid for c in clean),'source_id':sid,'title':next(x['title'] for x in data['evidence'] if x['id']==sid),'status':'cited in this review' if any(c['source_id']==sid for c in clean) else 'not cited in this review'} for sid in sources]
     return {'claims':clean,'source_coverage':coverage,'unknowns':unknowns,'experiments':ex,'warning':'Exact quotation checks verify traceability, not truth or whether an observation follows from its quote. Review every claim. Priority is an unvalidated heuristic, not a probability.'}
 
+def model_context():
+    default=16384 if MODEL_API in REMOTE_LABELS else 4096
+    try: n=int(os.environ.get('FOUNDERLAB_MODEL_CONTEXT',str(default)))
+    except ValueError: n=0
+    if not 4096<=n<=131072:
+        raise ValueError('FOUNDERLAB_MODEL_CONTEXT must be an integer between 4096 and 131072.')
+    return n
+
+def stage_schema_valid(value,schema):
+    """Validate the limited JSON Schema vocabulary generated for our three stages."""
+    kind=schema['type']
+    if kind=='object':
+        return (type(value) is dict and all(k in value for k in schema['required'])
+                and (schema.get('additionalProperties',True) or not (value.keys()-schema['properties'].keys()))
+                and all(stage_schema_valid(v,schema['properties'][k]) for k,v in value.items()))
+    if kind=='array':
+        return type(value) is list and schema['minItems']<=len(value)<=schema['maxItems'] and all(stage_schema_valid(v,schema['items']) for v in value)
+    if kind=='string':
+        return type(value) is str and ('enum' not in schema or value in schema['enum']) and len(value)>=schema.get('minLength',0)
+    if kind=='integer':
+        return type(value) is int and schema['minimum']<=value<=schema['maximum']
+    raise ValueError('Unexpected internal stage schema type.')
+
 def model_analyze(data):
     from agent_pipeline import run_pipeline
-    if MODEL_API not in ('ollama','openai','groq'): raise ValueError('Unknown configured model provider.')
-    if MODEL_API=='groq' and not data.get('synthetic'): raise ValueError('Hosted Groq mode accepts explicitly synthetic evidence only. Use the local model for private inputs.')
-    def complete(messages,schema,max_tokens):
-        if MODEL_API=='groq':
-            from model_transport import groq_complete
-            raw=groq_complete(MODEL,messages,schema,max_tokens=max_tokens)
+    if MODEL_API not in ('ollama','openai',*REMOTE_LABELS): raise ValueError('Unknown configured model provider.')
+    hosted=MODEL_API in REMOTE_LABELS
+    if hosted and not data.get('synthetic'): raise ValueError('Hosted inference accepts explicitly synthetic evidence only. Use the local model for private inputs.')
+    context=model_context()
+    def request(messages,schema,max_tokens):
+        if hosted:
+            from model_transport import groq_complete,openrouter_free_complete
+            sender=groq_complete if MODEL_API=='groq' else openrouter_free_complete
+            return sender(MODEL,messages,schema,max_tokens=max_tokens)
+        if MODEL_API=='openai':
+            # llama-cpp-python supports this JSON grammar extension.
+            url=MODEL_URL+'/v1/chat/completions'; payload={'model':MODEL,'messages':messages,'temperature':0,'max_tokens':max_tokens,'response_format':{'type':'json_object','schema':schema}}
         else:
-            if MODEL_API=='openai':
-                url=MODEL_URL+'/v1/chat/completions'; payload={'model':MODEL,'messages':messages,'temperature':0,'max_tokens':max_tokens,'response_format':{'type':'json_object','schema':schema}}
-            else:
-                url=MODEL_URL+'/api/chat';payload={'model':MODEL,'messages':messages,'stream':False,'format':schema,'think':False,'options':{'temperature':0,'num_predict':max_tokens,'num_ctx':4096}}
-            req=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'})
-            try:
-                with urllib.request.urlopen(req,timeout=180) as response: raw=json.load(response)
-            except Exception as exc: raise ValueError('Configured local model unavailable. No review saved; no demo or fabricated AI response is substituted.') from exc
+            url=MODEL_URL+'/api/chat';payload={'model':MODEL,'messages':messages,'stream':False,'format':schema,'think':False,'options':{'temperature':0,'num_predict':max_tokens,'num_ctx':context}}
+        req=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'})
         try:
-            if raw.get('truncated') is True: raise ValueError('Input was truncated.')
-            if MODEL_API in ('groq','openai'):
-                choice=raw['choices'][0]
-                if choice.get('finish_reason')=='length': raise ValueError('Response was truncated.')
-                content=choice['message']['content']
-            else:
-                if (raw.get('prompt_eval_count') or 0)>=4096-max_tokens:
-                    raise ValueError('Input too close to the local context limit; no source coverage claimed.')
-                if raw.get('done_reason')=='length': raise ValueError('Response was truncated.')
-                content=raw['message']['content']
-            parsed=json.loads(re.sub(r'^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$','',content.strip()))
+            with urllib.request.urlopen(req,timeout=180) as response: return json.load(response)
+        except Exception as exc: raise ValueError('Configured local model unavailable. No review saved; no demo or fabricated AI response is substituted.') from exc
+
+    repaired_stages=set()
+    def complete(messages,schema,max_tokens):
+        # At most one schema/JSON repair per logical stage, not per batch. Never
+        # replay untrusted model text as instructions or retry truncated input.
+        stage=tuple(schema['properties'])
+        attempts=[]; transport=0
+        for repair in range(2):
+            raw=request(messages,schema,max_tokens)
+            if not isinstance(raw,dict) or raw.get('truncated') is True:
+                raise ValueError('Invalid or truncated model envelope; no review saved.')
             usage=raw.get('usage') or {}
-            return parsed,{'input_tokens':usage.get('prompt_tokens',raw.get('prompt_eval_count')),'output_tokens':usage.get('completion_tokens',raw.get('eval_count')),'retries':raw.get('_transport',{}).get('retries',0)}
-        except (ValueError,KeyError,IndexError,TypeError,AttributeError) as exc: raise ValueError('Model reply incomplete or not valid JSON; no review saved.') from exc
-    result,usage=run_pipeline(data,complete,validate_result,SCHEMA)
-    return result,{'model':MODEL,'provider':MODEL_API,'endpoint':'Groq hosted' if MODEL_API=='groq' else MODEL_URL,'usage':usage,'network':'Synthetic input sent to Groq' if MODEL_API=='groq' else 'Operator-configured model endpoint'}
+            inp=usage.get('prompt_tokens',raw.get('prompt_eval_count'))
+            out=usage.get('completion_tokens',raw.get('eval_count'))
+            attempts.append((inp,out))
+            transport+=raw.get('_transport',{}).get('retries',0)
+            if type(inp) is int and inp>=context-max_tokens:
+                raise ValueError('Input too close to the configured context limit; no source coverage claimed.')
+            try:
+                choice=raw['choices'][0] if MODEL_API!='ollama' else raw
+                reason=choice.get('finish_reason') if MODEL_API!='ollama' else choice.get('done_reason')
+                if reason in ('length','content_filter','max_tokens'):
+                    raise ValueError('Model response truncated or filtered; no review saved.')
+                content=choice['message']['content']
+            except (KeyError,IndexError,TypeError,AttributeError) as exc:
+                raise ValueError('Model reply incomplete; no review saved.') from exc
+            try:
+                if not isinstance(content,str):raise ValueError('Missing JSON text.')
+                parsed=json.loads(re.sub(r'^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$','',content.strip()))
+                if not stage_schema_valid(parsed,schema): raise ValueError('Invalid stage schema.')
+            except (ValueError,RecursionError):
+                if repair or stage in repaired_stages:
+                    raise ValueError('Model reply still invalid or stage repair limit reached; no review saved.') from None
+                repaired_stages.add(stage)
+                messages=[dict(m,content=m['content']+' Your previous response did not match the required JSON. Re-read the original input and return only a new object matching the schema, using only permitted refs and types.') if m['role']=='system' else m for m in messages]
+                continue
+            def total(i):
+                return sum(row[i] for row in attempts) if not transport and all(type(row[i]) is int and row[i]>=0 for row in attempts) else None
+            return parsed,dict(input_tokens=total(0),output_tokens=total(1),retries=repair+transport,repair_retries=repair,transport_retries=transport)
+    result,usage=run_pipeline(data,complete,validate_result,SCHEMA,context=context)
+    return result,{'model':MODEL,'provider':MODEL_API,'model_context':context,'endpoint':REMOTE_LABELS.get(MODEL_API,MODEL_URL),'usage':usage,'network':'Synthetic input sent to '+REMOTE_LABELS[MODEL_API] if hosted else 'Operator-configured model endpoint'}
 
 def demo_result(data):
     from agent_pipeline import passages
@@ -263,7 +315,12 @@ def export_review(rid):
         if not r or not d:raise ValueError('Export is locked until a human decision and rationale are recorded.')
         return {'project':'FounderLab','schema_version':3,'exported':now(),'review':review_content(r),'review_sha256':review_digest(review_content(r)),'decisions':[decision_view(x) for x in d],'disclaimer':'Decision support only. Synthetic walkthroughs are not real customer validation. No external action has been taken.'}
 
+class RequestRejected(ValueError):
+    def __init__(self,message,status):
+        super().__init__(message); self.status=status
+
 class Handler(BaseHTTPRequestHandler):
+    def analyze_request(self,data): return analyze(data)
     def reply(self,obj,status=200):
         body=json.dumps(obj,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(body)
     def do_GET(self):
@@ -271,7 +328,7 @@ class Handler(BaseHTTPRequestHandler):
             body=(ROOT/'index.html').read_bytes();self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'");self.end_headers();self.wfile.write(body)
         elif self.path.startswith('/api/review/'):
             r=get_review(self.path[len('/api/review/'):]); self.reply(r if r else {'error':'Review not found'},200 if r else 404)
-        elif self.path=='/api/status':self.reply({'schema_version':3,'hosted_synthetic_only':MODEL_API=='groq' or SYNTHETIC_ONLY.get(),'model':MODEL,'api':MODEL_API,'endpoint':'Groq hosted (synthetic only)' if MODEL_API=='groq' else MODEL_URL,'storage':'Local SQLite. No external analytics. Text is sent only to the operator-configured model endpoint.'})
+        elif self.path=='/api/status':self.reply({'schema_version':3,'hosted_synthetic_only':MODEL_API in REMOTE_LABELS or SYNTHETIC_ONLY.get(),'model':MODEL,'api':MODEL_API,'endpoint':REMOTE_LABELS[MODEL_API]+' (synthetic only)' if MODEL_API in REMOTE_LABELS else MODEL_URL,'storage':'Local SQLite. No external analytics. Text is sent only to the operator-configured model endpoint.'})
         elif self.path=='/api/sample':self.reply(SAMPLE)
         elif self.path=='/api/history':self.reply(history())
         else:self.reply({'error':'Not found'},404)
@@ -285,11 +342,12 @@ class Handler(BaseHTTPRequestHandler):
             if length<1 or length>1200000:raise ValueError('Request size limit exceeded.')
             data=json.loads(self.rfile.read(length))
             if not isinstance(data,dict):raise ValueError('JSON object required.')
-            if self.path=='/api/analyze':out=analyze(data)
+            if self.path=='/api/analyze':out=self.analyze_request(data)
             elif self.path=='/api/decision':out=save_decision(data)
             elif self.path=='/api/export':out=export_review(data.get('review_id'))
             else:return self.reply({'error':'Not found'},404)
             self.reply(out)
+        except RequestRejected as exc:self.reply({'error':str(exc)},exc.status)
         except (ValueError,TypeError,KeyError) as exc:self.reply({'error':str(exc)},400)
         except Exception:
             traceback.print_exc();self.reply({'error':'Internal error; no result claimed. Check local server logs.'},500)

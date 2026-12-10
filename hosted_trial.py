@@ -13,14 +13,20 @@ import time
 import app
 
 class PreviewState:
-    def __init__(self, directory, *, secure=True, ttl=1200, cap=48, max_analyses=3, window=300):
+    def __init__(self, directory, *, secure=True, ttl=1200, cap=48, max_analyses=6, global_analyses=30, max_concurrent=None, window=300):
         self.directory=Path(directory)
         self.secure=secure
         self.cookie='__Host-FounderLabTrial' if secure else 'FounderLabTrial'
         self.ttl=ttl; self.cap=cap; self.max_analyses=max_analyses; self.window=window
         self.lock=threading.Lock()
-        self.active_inference=threading.BoundedSemaphore(1)
-        self.sessions={}; self.addresses={}
+        if max_concurrent is None:
+            default = '3' if app.MODEL_API in app.REMOTE_LABELS else '1'
+            max_concurrent = int(os.getenv('FOUNDERLAB_MAX_CONCURRENT', default))
+        if not 1 <= max_concurrent <= 16 or min(global_analyses, max_analyses, window, cap) < 1:
+            raise ValueError('Invalid hosted preview limits (concurrency must be 1–16).')
+        self.active_inference=threading.BoundedSemaphore(max_concurrent)
+        self.sessions={}; self.live_history={}; self.global_history=deque()
+        self.global_analyses=global_analyses
 
     def open(self, raw, now=None):
         now=time.monotonic() if now is None else now
@@ -28,6 +34,7 @@ class PreviewState:
             for sid,(last,active) in list(self.sessions.items()):
                 if not active and now-last>self.ttl:
                     self.sessions.pop(sid)
+                    self.live_history.pop(sid, None)
                     path=self.directory/(sid+'.sqlite3')
                     for part in (path,Path(str(path)+'-wal'),Path(str(path)+'-shm')):
                         part.unlink(missing_ok=True)
@@ -45,16 +52,27 @@ class PreviewState:
             _, active=self.sessions[sid]
             self.sessions[sid]=(time.monotonic(),active-1)
 
-    def allow(self,address,now=None):
+    def admit_live(self, sid, now=None):
+        """Reserve one real inference; a rejected request never consumes a quota."""
         now=time.monotonic() if now is None else now
         with self.lock:
-            for key,history in list(self.addresses.items()):
-                while history and history[0]<=now-self.window:history.popleft()
-                if not history:self.addresses.pop(key)
-            if address not in self.addresses and len(self.addresses)>=256:return False
-            history=self.addresses.setdefault(address,deque())
-            if len(history)>=self.max_analyses:return False
-            history.append(now);return True
+            if sid not in self.sessions:
+                raise ValueError('Session expired; reload the preview.')
+            # Session histories are bounded by the session cap. The global window
+            # stays in place even when sessions expire and new cookies are issued.
+            history=self.live_history.setdefault(sid,deque())
+            for q in (history, self.global_history):
+                while q and q[0] <= now-self.window:
+                    q.popleft()
+            if len(history) >= self.max_analyses:
+                return 'Your session reached its live-review limit. Try the static walkthrough or wait a few minutes.'
+            if len(self.global_history) >= self.global_analyses:
+                return 'The preview reached its shared live-review limit. Try the static walkthrough or wait a few minutes.'
+            if not self.active_inference.acquire(False):
+                return 'Live reviews are busy. Try the static walkthrough or retry later.'
+            history.append(now)
+            self.global_history.append(now)
+            return None
 
 class Handler(app.Handler):
     server_version='FounderLabTrial'
@@ -82,6 +100,7 @@ class Handler(app.Handler):
         if reserved is None:return self.reply({'error':'The synthetic trial is full; try again after inactive sessions expire.'},503)
         sid,fresh,db=reserved
         self._new_cookie=sid if fresh else None
+        self._sid=sid
         token=app.REQUEST_DB.set(db); scope=app.SYNTHETIC_ONLY.set(True)
         try: return fn()
         finally:
@@ -89,17 +108,22 @@ class Handler(app.Handler):
 
     def do_GET(self): return self._with_session(super().do_GET)
 
-    def do_POST(self):
-        if self.path!='/api/analyze':return self._with_session(super().do_POST)
+    def do_POST(self): return self._with_session(super().do_POST)
+
+    def analyze_request(self, data):
+        if data.get('mode') == 'demo':
+            return app.analyze(data)
+        if data.get('synthetic') is not True:
+            raise ValueError('This temporary judge preview is synthetic-only. Use the local app for real interviews.')
+        app.clean_input(data)  # Must precede admission; analyze also validates at its public boundary.
         state=self.server.preview
-        if not state.active_inference.acquire(False):
-            return self.reply({'error':'Another synthetic review is running. Please retry after it finishes.'},429)
+        reason=state.admit_live(self._sid)
+        if reason:
+            raise app.RequestRejected(reason,429)
         try:
-            # Use only peer IP. Untrusted X-Forwarded-For never changes this limit.
-            if not state.allow(self.client_address[0]):
-                return self.reply({'error':'Synthetic trial limit reached. Wait a few minutes and try again.'},429)
-            return self._with_session(super().do_POST)
-        finally:state.active_inference.release()
+            return app.analyze(data)
+        finally:
+            state.active_inference.release()
 
 def main():
     if os.getenv('FOUNDERLAB_ENABLE_HOSTED_TRIAL')!='1':

@@ -1,4 +1,4 @@
-# FounderLab v0.3 · Independent review handoff
+# FounderLab v0.3.1 · Independent review handoff
 
 **Goal:** Compete for the HETIC 2026 grand prize with a credible, reproducible entry. Treat these materials as claims to verify, not as evidence that the project will win. This repository is the review package, not a final competition submission.
 
@@ -29,20 +29,20 @@ The fictional microscopy case illustrates why: student interest does not prove t
 |---|---|
 | Run the complete local app, including real free inference | [README](README.md) |
 | Open in a browser with no install; fictional sample and simulated model loss only | [Download current offline trial](review/FounderLab-v0.3-Trial.html) |
-| Exact v0.2 trial ZIP sent to the team | [Archived v0.2 trial bundle](review/FounderLab-v0.2-trial-bundle.zip) |
+| Optional synthetic-only hosting instructions; not deployed | [Hugging Face Spaces guide](README_SPACES.md) |
 | Architecture | [Diagram](docs/architecture.svg) |
-| Tests and observations versus claims | [Verification](VERIFICATION.md), [v0.3 review notes](docs/v03-review-notes.md) |
+| Tests and observations versus claims | [Verification](VERIFICATION.md), [v0.3.1 re-test checklist](docs/v031-review-notes.md) |
 | Cases, timing protocol and blank records | [Evaluation](docs/evaluation.md), [long-case pilot plan and cases](docs/pilot-v03/), [worksheet](docs/trial/worksheet.md) |
 | An inspectable test export, not real customer evidence | [v0.3 local inference and scripted correction](review/v0.3-long-case-example.json) |
-| Competition copy and time estimate | [English draft](docs/devpost-draft.md), [time-saved report](docs/time-saved-report.md) |
+| Competition copy and timing plan | [English draft](docs/devpost-draft.md), [time-saved report](docs/time-saved-report.md) |
 | Existing recording, before v0.2 | [77-second v0.1 demo](media/FounderLab-v0.1-demo.mp4) |
 
 ## What is verified, and what is missing
 
-- At v0.3, automated unit and HTTP tests and Chromium checks cover the workbench and isolated preview. See VERIFICATION.md for full technical checks and real local inference results. A no-model trial must not be confused with actual inference.
-- Measured model latency and passing tests are not human time saved. The 180-to-165-second comparison is an illustrative estimate, not a user result. No participant benchmark or real customer demand is claimed.
+- See [Verification](VERIFICATION.md) for v0.3.1 regression results and the earlier v0.3 live local inference results. A no-model trial is not evidence of live inference, and the older small-model run is not a showcase.
+- Measured model latency and passing tests are not human time saved. Participant timing is pending, and no actual customer demand is claimed. See the time-saved report for the crossover protocol.
 - Independent Mac cold-start and held-out semantic quality still need testing. Previous successful structural validation did not stop the smaller model from overlooking important counterevidence.
-- Before a final submission, produce an updated v0.3 demo, confirm its unlisted YouTube/Vimeo link from a logged-out browser, and replace estimates with observed pilot results if available. No formal submission has been made.
+- Before a final submission, produce a current-version demo, verify its unlisted YouTube link from a logged-out browser, and report observed pilot results if available. No formal submission has been made.
 
 ## Suggested prompt to copy to a reviewer
 
