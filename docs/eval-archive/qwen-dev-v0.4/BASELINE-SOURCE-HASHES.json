@@ -1,0 +1,62 @@
+{
+  "baseline.contractnli_dev": {
+    "completed": 18,
+    "path": "eval-runs/dev_v03/2026-12-10T08-32-18-00-00_contractnli-dev_N44vNgUDBtvY4TpeH9ttNz.json",
+    "runtime_metrics": {
+      "avg_elapsed_ms": 48547.3333,
+      "avg_total_tokens": 2458.8,
+      "mean": 24.619444444444447
+    },
+    "sha256": "5042603539aefd657d5987d9b6823808a45a502424df5e30210694b91cb1758f"
+  },
+  "baseline.contradictions_dev": {
+    "completed": 15,
+    "path": "eval-runs/dev_v03/2026-12-10T08-43-30-00-00_contradictions-dev_hcKsg7WZxXtPhNzV8NrJM3.json",
+    "runtime_metrics": {
+      "avg_elapsed_ms": 12873.6,
+      "avg_total_tokens": 927.7,
+      "mean": 30.933333333333334
+    },
+    "sha256": "6501c2705c1baed245e101300cabb3b57441a25b3b1ac1b178296805be231316"
+  },
+  "baseline.startup_dev": {
+    "completed": 6,
+    "path": "eval-runs/dev_v03/2026-12-10T08-46-47-00-00_startup-dev_L2nZ8kAYdxzNXGALAVQDRV.json",
+    "runtime_metrics": {
+      "avg_elapsed_ms": 155684.6667,
+      "avg_total_tokens": 2847.0,
+      "mean": 3.388333333333333
+    },
+    "sha256": "dc8c247dccdda8ef4dacc93de34661570ff4556b042a9a795fe0f7625188daf8"
+  },
+  "harness.contractnli_dev": {
+    "completed": 18,
+    "path": "eval-runs/dev_v03/2026-12-10T09-04-25-00-00_contractnli-dev_QxeoiyA9GBNe4fZMzYTFKE.json",
+    "runtime_metrics": {
+      "avg_elapsed_ms": 85160.4444,
+      "avg_total_tokens": 7030.6,
+      "mean": 29.346111111111114
+    },
+    "sha256": "41e2064d25171acb5db560a20767a931db85f2725ff68533eef2859a6a5b0118"
+  },
+  "harness.contradictions_dev": {
+    "completed": 15,
+    "path": "eval-runs/dev_v03/2026-12-10T09-30-02-00-00_contradictions-dev_hN64x3bSZzU2Y8DacJPNDg.json",
+    "runtime_metrics": {
+      "avg_elapsed_ms": 167984.1333,
+      "avg_total_tokens": 2856.2,
+      "mean": 17.066666666666666
+    },
+    "sha256": "a8f07feb2b9d996327732514dabb7dcc1729fc5cdef6978d8420b3517a1bcd45"
+  },
+  "harness.startup_dev": {
+    "completed": 6,
+    "path": "eval-runs/dev_v03/2026-12-10T10-12-42-00-00_startup-dev_VmGRcsDGBu9WLENETPiMRX.json",
+    "runtime_metrics": {
+      "avg_elapsed_ms": 102604.1667,
+      "avg_total_tokens": 7883.8,
+      "mean": 3.513333333333333
+    },
+    "sha256": "531ad4103471b90401e2ed0acf6b207efd9a9e2a8e53a6a1ec5c49b71812f10a"
+  }
+}
