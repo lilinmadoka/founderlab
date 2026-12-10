@@ -172,11 +172,92 @@ class FounderLabTest(unittest.TestCase):
    if origin:headers['Origin']=origin
    return json.load(urllib.request.urlopen(urllib.request.Request(base+path,data=json.dumps(obj).encode(),headers=headers)))
   try:
-   self.assertIn('FounderLab',urllib.request.urlopen(base).read().decode());r=post('/api/analyze',{'mode':'demo'})
+   self.assertIn('FounderLab',urllib.request.urlopen(base).read().decode());self.assertIn('FounderLab',urllib.request.urlopen(base+'/?lang=zh').read().decode());r=post('/api/analyze',{'mode':'demo'})
    with self.assertRaises(urllib.error.HTTPError):post('/api/export',{'review_id':r['id']})
    with self.assertRaises(urllib.error.HTTPError):post('/api/decision',{},'https://evil.example')
    self.assertEqual(json.load(urllib.request.urlopen(base+'/api/review/'+r['id'])),r)
    post('/api/decision',self.decision(r))
    self.assertEqual(post('/api/export',{'review_id':r['id']})['review']['mode'],'demo')
+   status_obj=json.load(urllib.request.urlopen(base+'/api/status'))
+   self.assertEqual(set(status_obj['providers']),{'groq','gemini','openrouter','mistral'})
+   pilots=json.load(urllib.request.urlopen(base+'/api/pilot-cases'))['cases']
+   self.assertEqual([c['case_id'] for c in pilots],['M','R','S'])
+   self.assertTrue(all(len(c['evidence'])==7 for c in pilots))
   finally:server.shutdown();server.server_close()
+ def test_short_sentence_merged_with_exact_offsets(self):
+  from agent_pipeline import passages,check_claim
+  pack={'hypothesis':'Labs will buy software.','evidence':[{'id':'S1','title':'Buyer','text':'No budget. We already renewed the old contract. Stop.'}]}
+  ps=passages(pack)
+  self.assertEqual(len(ps),1)
+  self.assertEqual(ps[0]['text'],'No budget. We already renewed the old contract. Stop.')
+  self.assertEqual(pack['evidence'][0]['text'][ps[0]['start']:ps[0]['start']+len(ps[0]['text'])],ps[0]['text'])
+  c=check_claim({'stance':'counter','text':'Buyer explicitly says there is no budget.','source_id':'S1','quote':ps[0]['text']},{'S1':pack['evidence'][0]['text']})
+  self.assertTrue(c['citation_verified'])
+ def test_extract_json_handles_think_tags_and_fences(self):
+  raw='<think>Checking {braces} before answering</think>\n```json\n{"findings": [], "open_question": "Who pays?"}\n```'
+  self.assertEqual(app._extract_json_object(raw)['open_question'],'Who pays?')
+ def test_resolve_runtime_switches_default_model_and_blocks_in_synthetic_only(self):
+  api,model,rt,key,priv=app._resolve_runtime({'provider':'groq','model':'','redteam_model':'openai/gpt-oss-20b','api_key':'ephemeral-k','allow_remote_private':True})
+  self.assertEqual((api,model,rt,key,priv),('groq','openai/gpt-oss-120b','openai/gpt-oss-20b','ephemeral-k',True))
+  tok=app.SYNTHETIC_ONLY.set(True)
+  try:
+   api2,model2,rt2,key2,priv2=app._resolve_runtime({'provider':'groq','model':'custom','api_key':'ephemeral-k','allow_remote_private':True})
+   self.assertEqual((api2,model2,key2,priv2),(app.MODEL_API,app.MODEL,None,False))
+  finally:app.SYNTHETIC_ONLY.reset(tok)
+ def test_remote_single_batch_repair_retry_cross_model_and_missing_perspectives(self):
+  from unittest.mock import patch
+  cases=app.pilot_cases()
+  case_m=next(c for c in cases if c['case_id']=='M')
+  calls=[]
+  def fake_remote(provider,model,messages,schema,max_tokens=1600,api_key=None,allow_browser_key=False):
+   calls.append((provider,model,api_key,allow_browser_key))
+   b=json.loads(messages[1]['content'])
+   if len(calls)==1:
+    return {'choices':[{'finish_reason':'stop','message':{'content':'not valid json'}}],'usage':{'prompt_tokens':100,'completion_tokens':5},'_transport':{'retries':0}}
+   if 'passages' not in b:
+    exps=[app.SAMPLE_ANALYSIS['experiments'][0],app.SAMPLE_ANALYSIS['experiments'][1]]
+    return {'choices':[{'finish_reason':'stop','message':{'content':json.dumps({'experiments':exps})}}],'usage':{'prompt_tokens':200,'completion_tokens':80},'_transport':{'retries':0}}
+   if 'first_pass' in b:
+    ref=b['passages'][0][0]
+    payload={'findings':[{'ref':ref,'stance':'counter','observation':'Department budget balance is zero after renewal.'}],'open_question':'What metric would justify a February committee request?','missing_perspectives':['University finance officer with direct view of Feb cycle','Accessibility officer sign-off']}
+    return {'choices':[{'finish_reason':'stop','message':{'content':'<think>weighing {M5}</think>'+json.dumps(payload)}}],'usage':{'prompt_tokens':1500,'completion_tokens':90},'_transport':{'retries':0}}
+   ref=b['passages'][0][0]
+   payload={'findings':[{'ref':ref,'stance':'support','observation':'Instructor sees classroom queue friction.'}]}
+   return {'choices':[{'finish_reason':'stop','message':{'content':json.dumps(payload)}}],'usage':{'prompt_tokens':1500,'completion_tokens':60},'_transport':{'retries':0}}
+  with patch('model_transport.remote_complete',side_effect=fake_remote):
+   result,meta=app.model_analyze(app.clean_input(case_m),runtime_override={'provider':'gemini','model':'gemini-2.5-flash','redteam_model':'gemini-2.5-pro','api_key':'fake-key'})
+  # 1 failed grounding + 1 repaired grounding + 1 red_team + 1 experiments = 4 calls (only 1 batch!)
+  self.assertEqual(len(calls),4)
+  self.assertEqual(calls[0][1],'gemini-2.5-flash')
+  self.assertEqual(calls[2][1],'gemini-2.5-pro')
+  self.assertEqual(result['trace'][0]['calls'],1)
+  self.assertEqual(result['trace'][0]['retries'],1)
+  self.assertEqual(result['trace'][1]['model'],'gemini-2.5-pro')
+  self.assertEqual(len(result['experiments']),2)
+  self.assertEqual(len(result['missing_perspectives']),2)
+  self.assertEqual(meta['redteam_model'],'gemini-2.5-pro')
+  self.assertNotIn('fake-key',json.dumps(meta))
+ def test_chinese_evidence_and_zh_output_language(self):
+  from unittest.mock import patch
+  pack=app.clean_input({
+   'hypothesis':'高校实验室负责人本学期会采购这套显微教学系统。',
+   'synthetic':True,
+   'evidence':[{'id':'C1','title':'采购负责人访谈','text':'今年没有预算。学院的数字教学经费已经全部用于旧合同续费，本学期无法新增采购。'}]
+  })
+  seen_sys=[]
+  def fake_remote(provider,model,messages,schema,max_tokens=1600,api_key=None,allow_browser_key=False):
+   seen_sys.append(messages[0]['content'])
+   b=json.loads(messages[1]['content'])
+   if 'passages' not in b:
+    return {'choices':[{'finish_reason':'stop','message':{'content':json.dumps({'experiments':[{'title':'预算归属确认访谈','method':'在开发前访谈五位拥有审批权的院系采购负责人并核实下学期预算科目。','success_criterion':'至少两位采购负责人给出明确的预算科目与立项时间表，否则暂停推进。','impact':5,'uncertainty':5,'discrimination':4,'cost':2}]})}}],'usage':{'prompt_tokens':80,'completion_tokens':40},'_transport':{'retries':0}}
+   ref=b['passages'][0][0]
+   if 'first_pass' in b:
+    return {'choices':[{'finish_reason':'stop','message':{'content':json.dumps({'findings':[{'ref':ref,'stance':'counter','observation':'采购负责人明确表示今年没有预算，经费已全部用于旧合同续费。'}],'open_question':'下一次预算评审前需要哪些量化教学数据才能立项？','missing_perspectives':['尚未访谈主管财务审批的院系预算委员会成员']})}}],'usage':{'prompt_tokens':80,'completion_tokens':40},'_transport':{'retries':0}}
+   return {'choices':[{'finish_reason':'stop','message':{'content':json.dumps({'findings':[{'ref':ref,'stance':'counter','observation':'原始访谈直接指出本学期无法新增软件采购。'}]})}}],'usage':{'prompt_tokens':80,'completion_tokens':40},'_transport':{'retries':0}}
+  with patch('model_transport.remote_complete',side_effect=fake_remote):
+   result,_=app.model_analyze(pack,runtime_override={'provider':'groq','api_key':'fake-key','language':'zh'})
+  self.assertEqual(len(seen_sys),3)
+  self.assertTrue(all('Simplified Chinese' in s for s in seen_sys))
+  self.assertTrue(all(c['citation_verified'] for c in result['claims']))
+  self.assertIn('今年没有预算。',result['claims'][0]['quote'])
 if __name__=='__main__':unittest.main(verbosity=2)

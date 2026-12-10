@@ -42,3 +42,31 @@ class TestTransport(TestCase):
             self.assertEqual(groq_complete('test-model',[],{})['_transport']['retries'],1)
             self.assertTrue(all(x.args[0].full_url==GROQ_URL for x in op.return_value.open.call_args_list))
             sleep.assert_called_once_with(2)
+
+    def test_single_system_message_and_multi_provider_ephemeral_key(self):
+        from model_transport import PROVIDERS, remote_complete
+        with patch.dict('os.environ',dict(FOUNDERLAB_ALLOW_REMOTE='0')), patch('model_transport.build_opener') as op:
+            op.return_value.open.return_value=Reply()
+            out=remote_complete('gemini','', [{'role':'system','content':'Rules.'},{'role':'user','content':'Data.'}], {'type':'object'}, api_key='ephemeral-secret', allow_browser_key=True)
+            req=op.return_value.open.call_args.args[0]
+            body=json.loads(req.data)
+            self.assertEqual(req.full_url,PROVIDERS['gemini']['url'])
+            self.assertEqual([m['role'] for m in body['messages']],['system','user'])
+            self.assertIn('Rules.',body['messages'][0]['content'])
+            self.assertIn('JSON Schema',body['messages'][0]['content'])
+            self.assertEqual(body['model'],'gemini-3.5-flash-lite')
+            self.assertNotIn('ephemeral-secret',json.dumps(out))
+            with self.assertRaisesRegex(ModelTransportError,'off'):
+                remote_complete('gemini','',[],{},api_key='ephemeral-secret',allow_browser_key=False)
+
+    def test_json_mode_400_drops_response_format_once(self):
+        from model_transport import remote_complete
+        err=HTTPError(GROQ_URL,400,'bad request',{},io.BytesIO(b'unsupported response_format'))
+        with patch.dict('os.environ',dict(MISTRAL_API_KEY='k',FOUNDERLAB_ALLOW_REMOTE='1')), patch('model_transport.build_opener') as op:
+            op.return_value.open.side_effect=[err,Reply()]
+            out=remote_complete('mistral','mistral-small-latest',[{'role':'user','content':'hi'}],{'type':'object'})
+            self.assertEqual(out['_transport']['retries'],1)
+            first_body=json.loads(op.return_value.open.call_args_list[0].args[0].data)
+            second_body=json.loads(op.return_value.open.call_args_list[1].args[0].data)
+            self.assertIn('response_format',first_body)
+            self.assertNotIn('response_format',second_body)

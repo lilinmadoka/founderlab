@@ -1,15 +1,18 @@
-# Time-saved report · engineering pilot, not a user study
+# Time-saved report · FounderLab v0.3.1 (pilot pending)
 
 ## Task and stop condition
 
-A founder turns a small source pack into a reviewed brief with supporting and conflicting evidence, material unknowns, a specific next experiment, and their own decision. Time from opening the sources through saving the checked brief, including model wait, reading, correction, retries and export. The manual version uses the same brief fields in a blank template.
+A founder turns a realistic, noisy multi-source evidence pack (7 sources, ~1,230 words; see `docs/pilot-v03/`) into a reviewed decision brief containing supporting and counter-evidence with exact quotes, missing perspectives, material unknowns, a falsification experiment with stop criterion, and the founder's own decision and rationale.
 
-## Estimate, not measured savings
+Timing runs continuously from opening the case packet through saving and inspecting the exported brief, including import, model wait, quote checking, corrections, retries, and export.
 
-For one short case, a planning example assumes 60 seconds to read the sources and 30 seconds to decide and record a rationale in either workflow. If manual quote extraction, categorization and brief formatting take another 90 seconds, manual completion is 180 seconds. If the model takes 40 seconds and verification/correction/formatting after the model take 35 seconds, the workflow is 165 seconds: an estimated 15 seconds (8%) in this particular scenario.
+## Measurement status
 
-These allocations are assumptions, not observations from founders. With a 40-second model run, the assisted workflow breaks even when post-model work is 50 seconds under the above assumptions. At 70 seconds of corrections it takes 200 seconds, 20 seconds longer than manual review. A faster or better model and good source selection could change this; a slow or weak model can erase savings.
+- **No human time savings are claimed yet.** Earlier v0.1/v0.2 planning estimates on 3-sentence snippets have been retired because 3-sentence inputs do not represent real founder synthesis work.
+- Automated smoke timings measure software latency only, **never** founder time saved.
+- Use the frozen blinded A/B/C protocol in [`docs/pilot-v03/protocol.md`](pilot-v03/protocol.md) to compare:
+  - **A**: Manual review using a plain viewer/search and blank template;
+  - **B**: Single-pass strong prompt on the exact same free model;
+  - **C**: FounderLab v0.3.1 (3-stage grounding + red-team + experiments + human checkpoint).
 
-## Evidence collection
-
-Follow [evaluation.md](evaluation.md) to compare manual review, a single-pass prompt with the same model, and FounderLab. Log elapsed time and citation quality, misleading claims, counterevidence and unknowns. Keep failed runs. Separate real end-to-end timings from software latency and synthetic test logs. This report does not claim user-validated savings or demand.
+Once 4–6 participants complete the protocol, replace this section with raw per-arm medians, ranges, critical-falsifier recall, quote precision, failures, and corrections.

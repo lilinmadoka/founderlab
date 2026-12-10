@@ -7,13 +7,14 @@ from app import SAMPLE, demo_result
 parser=argparse.ArgumentParser()
 parser.add_argument('output',type=Path)
 args=parser.parse_args()
-html=re.sub(r'<title>[^<]+</title>','<title>FounderLab · Offline synthetic trial</title>',(root/'index.html').read_text(),count=1)
+html=re.sub(r'<title>[^<]+</title>','<title>FounderLab · Offline synthetic trial</title>',(root/'index.html').read_text(encoding='utf-8'),count=1)
 sample=dict(input=SAMPLE,output=demo_result(SAMPLE),mode='demo',runtime={'model':None,'disclosure':'Static synthetic case. No live model or network.'})
 fixture=json.dumps(sample,ensure_ascii=True).replace('<','\\u003c')
 js='''const trialFixture=__FIXTURE__;
 const localReviews=new Map(), localDecisions=[];
 async function api(path,data){
  if(path==='/api/status')return {model:'no model installed for this preview',api:'offline synthetic mode'};
+ if(path==='/api/pilot-cases')return {cases:[]};
  if(path==='/api/sample')return structuredClone(trialFixture.input);
  if(path.startsWith('/api/review/')){const r=localReviews.get(decodeURIComponent(path.slice('/api/review/'.length)));if(!r)throw Error('Review not found.');return r}
  if(path==='/api/history')return [...localDecisions].reverse();
@@ -56,8 +57,7 @@ async function api(path,data){
 '''.replace('__FIXTURE__',fixture)
 a=html.index('/* ONLINE API START */');b=html.index('/* ONLINE API END */',a)
 html=html[:a]+js+html[b:]
-html=html.replace('<div id="status"', '<p class="notice" id="trial-banner"><strong>Offline synthetic trial.</strong> Choose Synthetic walkthrough to inspect a fictional case. No network or model is used. Download your decision before refreshing; history lasts only in this tab.</p><div id="status"')
-html=html.replace('Analyze with local model</button>','Simulate model unavailable</button>')
-html=html.replace("Configured: '+s.model+' · '+s.api+'. Start the model before live analysis.","Configured: '+s.model+' · '+s.api+'. No information leaves this page.")
+html=html.replace('<div id="status"', '<p class="notice" id="trial-banner"><strong>Offline synthetic trial.</strong> Choose Offline demo to inspect a fictional case. No network or model is used. Download your decision before refreshing; history lasts only in this tab.</p><div id="status"')
+html=html.replace('Run 3-Stage AI Audit</button>','Simulate model unavailable</button>')
 html=html.replace('Inputs and reviews are stored on this server in SQLite. Evidence is sent only to the configured model endpoint. The demo is static, not a live model. Do not paste private customer data without authorization. No analytics, tracking, or outreach.','This standalone preview uses in-memory browser state only. No server, inference, analytics or network. Refreshing clears your history; export it before leaving.')
 args.output.write_text(html,encoding='utf-8')

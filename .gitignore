@@ -4,5 +4,9 @@ __pycache__/
 *.sqlite3-*
 .env
 .venv/
+.venv-eval/
 venv/
 *.gguf
+.DS_Store
+evals/.cache/
+evals/logs/

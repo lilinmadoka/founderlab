@@ -1,0 +1,2 @@
+# Isolated evaluation dependencies — keeps founderlab/app.py 100% Python stdlib-only.
+inspect-ai>=0.3.80

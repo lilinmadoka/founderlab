@@ -1,0 +1,9 @@
+{
+  "data/contractnli_holdout.jsonl": "8e1b1d1e265b952d7e45c2d1d49152889527de6accd227f8e74293bd91dae36c",
+  "data/contradictions_holdout.jsonl": "e0ac4822b0538506b73bbd5a8007c113f6da9c7b925b9abf005df6f833075d1a",
+  "data/startup_holdout.jsonl": "27dce43befaceac6d94e6ec53c3b97e10b234f140708e5886bb2bfe63753f177",
+  "scorers.py": "239da6a933fa4cfa216ad8a9dbc6a84d73acdb4e94375b6b677a79fc24f49f7c",
+  "scoring_core.py": "8c453adb0a5361f2511cf2dda3cc4664942e6ca95277f3a81f3b5a173941817c",
+  "solvers.py": "5dc8a3665e096a9aa24d6cdbcb6319f8d3fdd3a5e7a9f169fc8c7f0535a474d6",
+  "tasks.py": "a0062aeddc91ecf16c2b23af6822a8f4ca78045635260636fc0725b62686b326"
+}
